@@ -1127,7 +1127,7 @@ async function calcularYTrazarRuta() {
 
     const bounds = capaRutaLinea.getBounds();
     const padTL = new Array(30, 30);
-    const padBR = new Array(260, 30);
+    const padBR = new Array(320, 30);
     mapaRuta.fitBounds(bounds, {
       paddingTopLeft: padTL,
       paddingBottomRight: padBR
