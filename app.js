@@ -1003,171 +1003,75 @@ async function resolverUbicacionRuta(texto) {
 
   return null;
 }
-
 function inicializarMapaRuta() {
   if (mapaRuta) return;
   if (typeof L === "undefined") {
-    setTimeout(inicializarMapaRuta, 300);
+    setTimeout(inicializarMapaRuta, 200);
     return;
   }
   const el = document.getElementById("mapaRutaLeaflet");
   if (!el) return;
 
-  mapaRuta = L.map("mapaRutaLeaflet", { preferCanvas: true }).setView([-12.06, -77.04], 12);
+  mapaRuta = L.map("mapaRutaLeaflet", {
+    preferCanvas: true,
+    fadeAnimation: false,
+    zoomAnimation: false
+  }).setView([-12.06, -77.04], 12);
 
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: "&copy; OpenStreetMap",
+  // Servidor rápido con soporte CORS nativo
+  const tileUrl = ["https://", "https://cartocdn.com", "/rastertiles/voyager/{z}/{x}/{y}.png"].join("");
+  L.tileLayer(tileUrl, {
+    attribution: "&copy; OpenStreetMap &copy; CARTO",
     crossOrigin: "anonymous",
     maxZoom: 19
   }).addTo(mapaRuta);
 
   mapaRuta.on("moveend zoomend", () => {
-    setTimeout(capturarMapaParaCanvasRuta, 350);
+    setTimeout(capturarMapaParaCanvasRuta, 400);
   });
 
   setTimeout(() => {
     if (mapaRuta) mapaRuta.invalidateSize();
-  }, 200);
-}
-
-
-function construirTextoNarrativoRuta(origenTexto, destinoNombre, pasos, duracionMin) {
-  const sitio = getSitio();
-  const calles = [];
-
-  pasos.forEach((step) => {
-    const nombreCalle = (step.name || "").trim();
-    if (nombreCalle && !calles.includes(nombreCalle.toUpperCase())) {
-      calles.push(nombreCalle.toUpperCase());
-    }
-  });
-
-  const inicioLimpio = origenTexto.toUpperCase();
-  const tramoAvenidas = calles.slice(0, 5).map((c) => `AV/CALLE ${c}`).join(", LUEGO POR ");
-  const llegada = calles.length > 0 ? calles[calles.length - 1] : destinoNombre;
-
-  return (
-    `SACAR LLAVES EN ${inicioLimpio}, LUEGO DIRIGIRTE POR ${tramoAvenidas || "LA RUTA PRINCIPAL"}. ` +
-    `CONTINUAR HASTA ${llegada}, LA ESTACIÓN ${sitio} SE ENCUENTRA EN EL PUNTO INDICADO. ` +
-    `DEL CUSTODIO HASTA EL SITIO ${Math.max(1, Math.round(duracionMin))} MINUTOS APROX.`
-  );
-}
-async function calcularYTrazarRuta() {
-  inicializarMapaRuta();
-  if (!mapaRuta) {
-    setAviso("avisoRuta", "El mapa aún no cargó. Verifica que la etiqueta script de Leaflet esté en index.html.", "error");
-    return;
-  }
-
-  const origenRaw = (document.getElementById("rutaOrigen")?.value || "").trim();
-  const destinoRaw = (document.getElementById("rutaDestino")?.value || "").trim();
-
-  if (!origenRaw || !destinoRaw) {
-    setAviso("avisoRuta", "Ingresa la dirección/coordenadas del Custodio (1) y de la Estación (2).", "warning");
-    return;
-  }
-
-  setAviso("avisoRuta", "Buscando ubicaciones y calculando ruta óptima...", "warning");
-
-  try {
-    const [pOrigen, pDestino] = await Promise.all([
-      resolverUbicacionRuta(origenRaw),
-      resolverUbicacionRuta(destinoRaw)
-    ]);
-
-    if (!pOrigen || !pDestino) {
-      setAviso("avisoRuta", "No se pudo ubicar una de las direcciones. Prueba con coordenadas en GMS o decimal.", "error");
-      return;
-    }
-
-    const baseOsrm = "https://" + "router.project-osrm.org/route/v1/driving/";
-    const routeUrl = baseOsrm + pOrigen.lon + "," + pOrigen.lat + ";" + pDestino.lon + "," + pDestino.lat + "?overview=full&geometries=geojson&steps=true";
-    const rResp = await fetch(routeUrl);
-    if (!rResp.ok) {
-      setAviso("avisoRuta", "No se pudo consultar el servicio de rutas.", "error");
-      return;
-    }
-    const rData = await rResp.json();
-
-    if (!rData.routes || !rData.routes.length) {
-      setAviso("avisoRuta", "No se encontró una ruta vehicular entre ambos puntos.", "error");
-      return;
-    }
-
-    const ruta = rData.routes[0];
-    const coordsLatLng = ruta.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
-    const duracionMin = ruta.duration / 60;
-    const pasos = ruta.legs?.[0]?.steps || [];
-
-    if (capaRutaLinea) mapaRuta.removeLayer(capaRutaLinea);
-    if (marcadorCustodio) mapaRuta.removeLayer(marcadorCustodio);
-    if (marcadorEstacion) mapaRuta.removeLayer(marcadorEstacion);
-
-    capaRutaLinea = L.polyline(coordsLatLng, {
-      color: "#2563eb",
-      weight: 7,
-      opacity: 0.92
-    }).addTo(mapaRuta);
-
-    marcadorCustodio = L.circleMarker([pOrigen.lat, pOrigen.lon], {
-      radius: 8,
-      fillColor: "#1d4ed8",
-      color: "#ffffff",
-      weight: 3,
-      fillOpacity: 1
-    }).addTo(mapaRuta).bindPopup("Custodio de Llaves");
-
-    marcadorEstacion = L.circleMarker([pDestino.lat, pDestino.lon], {
-      radius: 9,
-      fillColor: "#dc2626",
-      color: "#ffffff",
-      weight: 3,
-      fillOpacity: 1
-    }).addTo(mapaRuta).bindPopup(`Estación ${getSitio()}`);
-
-    const bounds = capaRutaLinea.getBounds();
-    const padTL = new Array(30, 30);
-    const padBR = new Array(320, 30);
-    mapaRuta.fitBounds(bounds, {
-      paddingTopLeft: padTL,
-      paddingBottomRight: padBR
-    });
-
-    const textoRuta = construirTextoNarrativoRuta(origenRaw, pDestino.nombreCorto, pasos, duracionMin);
-    const txtArea = document.getElementById("rutaDetalleTexto");
-    if (txtArea) txtArea.value = textoRuta;
-
-    setTimeout(() => {
-      const ptCustodio = mapaRuta.latLngToContainerPoint([pOrigen.lat, pOrigen.lon]);
-      const mapEl = document.getElementById("mapaRutaLeaflet");
-      if (mapEl && ptCustodio) {
-        estadoCuadroRuta.targetX = Math.max(0.05, Math.min(0.45, ptCustodio.x / mapEl.clientWidth));
-        estadoCuadroRuta.targetY = Math.max(0.1, Math.min(0.9, ptCustodio.y / mapEl.clientHeight));
-      }
-      capturarMapaParaCanvasRuta();
-    }, 650);
-
-    guardarEstadoLocal();
-    setAviso("avisoRuta", "");
-  } catch (err) {
-    console.error("Error trazando ruta:", err);
-    setAviso("avisoRuta", "Error de conexión al trazar la ruta. Verifica tu internet.", "error");
-  }
+  }, 150);
 }
 
 async function capturarMapaParaCanvasRuta() {
-  if (!mapaRuta) return;
-  const targetCanvas = document.getElementById("canvasRutaFinal");
-  if (!targetCanvas) return;
+  const mapEl = document.getElementById("mapaRutaLeaflet");
+  if (!mapEl) return;
 
-  const w = targetCanvas.width;  // 900
-  const h = targetCanvas.height; // 540
+  // Método 1: Duplicación exacta del contenedor Leaflet con dom-to-image-more
+  if (typeof domtoimage !== "undefined") {
+    try {
+      const dataUrl = await domtoimage.toPng(mapEl, {
+        width: mapEl.clientWidth,
+        height: mapEl.clientHeight,
+        cacheBust: false
+      });
+      const img = new Image();
+      img.onload = () => {
+        imagenMapaBase = img;
+        dibujarCanvasRutaFinal();
+      };
+      img.src = dataUrl;
+      return;
+    } catch (e) {
+      console.warn("Respaldo vectorial activado:", e);
+    }
+  }
+
+  // Método 2 (Respaldo automático si algún navegador bloquea CORS):
+  // Proyecta el mapa directamente desde las teselas en caché de Leaflet
+  const targetCanvas = document.getElementById("canvasRutaFinal");
+  if (!targetCanvas || !mapaRuta) return;
+
+  const w = targetCanvas.width;
+  const h = targetCanvas.height;
   const offCanvas = document.createElement("canvas");
   offCanvas.width = w;
   offCanvas.height = h;
   const octx = offCanvas.getContext("2d");
 
-  octx.fillStyle = "#e2e8f0";
+  octx.fillStyle = "#f1f5f9";
   octx.fillRect(0, 0, w, h);
 
   const zoom = Math.round(mapaRuta.getZoom());
@@ -1182,9 +1086,9 @@ async function capturarMapaParaCanvasRuta() {
   const maxTileY = Math.floor((topLeftPx.y + h) / tileSize);
   const maxIndex = Math.pow(2, zoom);
 
-  // Servidor con CORS abierto (Access-Control-Allow-Origin: *)
-  const hostTile = "https://cartocdn.com";
+  const hostTile = ["https://", "https://cartocdn.com", "/rastertiles/voyager/"].join("");
   const promesas = [];
+
   for (let tx = minTileX; tx <= maxTileX; tx++) {
     for (let ty = minTileY; ty <= maxTileY; ty++) {
       if (ty < 0 || ty >= maxIndex) continue;
@@ -1209,7 +1113,6 @@ async function capturarMapaParaCanvasRuta() {
 
   await Promise.all(promesas);
 
-  // Proyectar polilínea al mismo sistema de coordenadas del offCanvas
   if (capaRutaLinea) {
     const latlngs = capaRutaLinea.getLatLngs();
     if (latlngs.length > 1) {
@@ -1229,27 +1132,10 @@ async function capturarMapaParaCanvasRuta() {
     }
   }
 
-  // Proyectar marcadores
-  const dibujarPin = (marker, color) => {
-    if (!marker) return;
-    const pt = mapaRuta.project(marker.getLatLng(), zoom).subtract(topLeftPx);
-    octx.save();
-    octx.beginPath();
-    octx.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
-    octx.fillStyle = color;
-    octx.fill();
-    octx.lineWidth = 3;
-    octx.strokeStyle = "#ffffff";
-    octx.stroke();
-    octx.restore();
-  };
-
-  dibujarPin(marcadorCustodio, "#1d4ed8");
-  dibujarPin(marcadorEstacion, "#dc2626");
-
   imagenMapaBase = offCanvas;
   dibujarCanvasRutaFinal();
 }
+
 function envolverTextoCanvas(ctx, texto, maxWidth) {
   const palabras = texto.split(/\s+/);
   const lineas = [];
