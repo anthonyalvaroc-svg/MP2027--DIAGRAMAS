@@ -962,6 +962,9 @@ document.getElementById("btnRestaurarImgTorre")?.addEventListener("click", () =>
   if (inputFile) inputFile.value = "";
   dibujarTorreElevacion();
 });
+/* =========================================================
+   PESTAÑA 5: DIAGRAMA RUTA AL SITIO (MAPA + CUADRO ROJO)
+   ========================================================= */
 let mapaRuta = null;
 let capaRutaLinea = null;
 let marcadorCustodio = null;
@@ -1040,9 +1043,13 @@ function construirTextoNarrativoRuta(origenTexto, destinoNombre, pasos, duracion
     `DEL CUSTODIO HASTA EL SITIO ${Math.max(1, Math.round(duracionMin))} MINUTOS APROX.`
   );
 }
-
 async function calcularYTrazarRuta() {
   inicializarMapaRuta();
+  if (!mapaRuta) {
+    setAviso("avisoRuta", "El mapa aún no cargó. Verifica que la etiqueta script de Leaflet esté en index.html.", "error");
+    return;
+  }
+
   const origenRaw = (document.getElementById("rutaOrigen")?.value || "").trim();
   const destinoRaw = (document.getElementById("rutaDestino")?.value || "").trim();
 
@@ -1112,7 +1119,7 @@ async function calcularYTrazarRuta() {
     const bounds = capaRutaLinea.getBounds();
     const padTL = new Array(30, 30);
     const padBR = new Array(260, 30);
-     mapaRuta.fitBounds(bounds, {
+    mapaRuta.fitBounds(bounds, {
       paddingTopLeft: padTL,
       paddingBottomRight: padBR
     });
@@ -1133,7 +1140,8 @@ async function calcularYTrazarRuta() {
 
     guardarEstadoLocal();
     setAviso("avisoRuta", "");
-  } catch (_) {
+  } catch (err) {
+    console.error("Error trazando ruta:", err);
     setAviso("avisoRuta", "Error de conexión al trazar la ruta. Verifica tu internet.", "error");
   }
 }
@@ -1155,7 +1163,6 @@ async function capturarMapaParaCanvasRuta() {
     dibujarCanvasRutaFinal();
   }
 }
-
 function envolverTextoCanvas(ctx, texto, maxWidth) {
   const palabras = texto.split(/\s+/);
   const lineas = [];
@@ -1246,6 +1253,7 @@ function dibujarCanvasRutaFinal() {
 
   ctx.restore();
 }
+
 (function habilitarArrastreCuadroRuta() {
   const canvas = document.getElementById("canvasRutaFinal");
   if (!canvas) return;
@@ -1299,7 +1307,6 @@ function dibujarCanvasRutaFinal() {
     modoArrastre = null;
   });
 })();
-
 function dibujarTabActiva(tabId) {
   if (tabId === "tabSpat") dibujarSpat();
   else if (tabId === "tabPerimetro") dibujarPerimetro();
@@ -1549,4 +1556,36 @@ if (inpTab7 && inpGlobalSitio) {
     guardarEstadoLocal();
     dibujarTodo();
   });
+}
+
+// =========================================================
+// MODO OSCURO GLOBAL (SINCRONIZADO CON PESTAÑA 4)
+// =========================================================
+function aplicarTemaGlobal(esOscuro) {
+  document.body.classList.toggle("dark-mode", esOscuro);
+  const tabEq = document.getElementById("tabEquipos");
+  if (tabEq) tabEq.classList.toggle("oscuro", esOscuro);
+
+  const btnGlobal = document.getElementById("btnTemaGlobal");
+  const btnTab4 = document.getElementById("btnTema");
+  const texto = esOscuro ? "☀️ Modo Claro" : "🌙 Modo Oscuro";
+  if (btnGlobal) btnGlobal.textContent = texto;
+  if (btnTab4) btnTab4.textContent = texto;
+
+  localStorage.setItem("f10_tema_oscuro", esOscuro ? "1" : "0");
+}
+
+document.getElementById("btnTemaGlobal")?.addEventListener("click", () => {
+  aplicarTemaGlobal(!document.body.classList.contains("dark-mode"));
+});
+
+document.getElementById("btnTema")?.addEventListener("click", () => {
+  setTimeout(() => {
+    const esOscuro = document.getElementById("tabEquipos")?.classList.contains("oscuro");
+    aplicarTemaGlobal(Boolean(esOscuro));
+  }, 10);
+});
+
+if (localStorage.getItem("f10_tema_oscuro") === "1") {
+  aplicarTemaGlobal(true);
 }

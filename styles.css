@@ -572,19 +572,11 @@ canvas {
   color: #333333;
   padding: 20px;
   border-radius: 10px;
-  display: flex;
-  justify-content: center;
+}
+#tabAutollenadoF9 .contenedor {
+  margin: 0 auto;
 }
 
-#tabAutollenadoF9 .contenedor {
-  width: 100%;
-  max-width: 750px;
-  background: #ffffff;
-  padding: 28px;
-  border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-  border: 1px solid #e2e8f0;
-}
 
 #tabAutollenadoF9 h1 {
   color: #0056b3;
@@ -751,3 +743,34 @@ canvas {
   font-weight: bold;
   cursor: pointer;
 }
+/* =========================================================
+   MODO OSCURO GLOBAL (TODA LA APLICACIÓN)
+   ========================================================= */
+body.dark-mode { background: #0f172a; color: #e2e8f0; }
+body.dark-mode .container { background: #1e293b; color: #e2e8f0; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45); }
+body.dark-mode .app-header h1 { color: #f8fafc; }
+body.dark-mode .main-subtitle,
+body.dark-mode .field label,
+body.dark-mode .ruta-box-label { color: #cbd5e1; }
+body.dark-mode .shared-site-bar,
+body.dark-mode .ruta-map-box,
+body.dark-mode .ruta-preview-box { background: #0f172a; border-color: #334155; }
+body.dark-mode .tabs { border-bottom-color: #334155; }
+body.dark-mode .tab-btn { background: #0f172a; color: #e2e8f0; border-color: #475569; }
+body.dark-mode .tab-btn:hover { background: #334155; }
+body.dark-mode .tab-btn.active { background: #2563eb; color: #ffffff; border-color: #3b82f6; }
+body.dark-mode .field input,
+body.dark-mode .field select,
+body.dark-mode .field textarea { background: #0f172a; color: #f8fafc; border-color: #475569; }
+body.dark-mode .btn-ghost { background: #334155; color: #f1f5f9; border-color: #475569; }
+body.dark-mode .canvas-wrap { background: #0f172a; border-color: #334155; }
+body.dark-mode #tabDiagramaTablero { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f1f5f9; }
+body.dark-mode #tabDiagramaTablero .box,
+body.dark-mode #tabDiagramaTablero .branch { background: #0f172a; border-color: #334155; }
+body.dark-mode #tabDiagramaTablero input[type="text"],
+body.dark-mode #tabDiagramaTablero select { background: #1e293b; color: #f8fafc; border-color: #475569; }
+body.dark-mode #tabAutollenadoF9 { background: #0f172a; color: #e2e8f0; }
+body.dark-mode #tabAutollenadoF9 .contenedor { background: #1e293b; border-color: #334155; }
+body.dark-mode #tabAutollenadoF9 .paso,
+body.dark-mode #tabAutollenadoF9 .zona-arrastre,
+body.dark-mode #tabAutollenadoF9 .fila-edit { background: #0f172a; border-color: #334155; color: #e2e8f0; }

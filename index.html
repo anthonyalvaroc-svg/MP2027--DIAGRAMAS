@@ -5,27 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Generador de Esquemas Técnicos ATP (8 Módulos)</title>
   <link rel="stylesheet" href="styles.css" />
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com"
-    crossorigin=""
-  />
+  <link rel="stylesheet" href="https://unpkg.com" crossorigin="" />
 </head>
 <body>
   <div class="container">
     <header class="app-header">
       <div class="header-row">
         <div>
-           <h1 class="main-title">GENERADOR DIAGRAMAS ATP</h1>
-            <p class="main-subtitle">Completa los datos técnicos o importa desde tus fotos/Excel y descarga cada plano en PNG</p>
+          <h1 class="main-title">GENERADOR DIAGRAMAS ATP</h1>
+          <p class="main-subtitle">Completa los datos técnicos o importa desde tus fotos/Excel y descarga cada plano en PNG</p>
         </div>
         <div class="header-actions-top">
+          <button type="button" id="btnTemaGlobal" class="btn-action btn-ghost">🌙 Modo Oscuro</button>
           <button type="button" id="btnNuevoSitioConBase" class="btn-action btn-ghost">Nuevo Sitio (Usar Plantilla)</button>
           <button type="button" id="btnDescargarTodoLote" class="btn-action btn-primary">Descargar Todo (F10)</button>
           <button type="button" id="btnResetTodo" class="btn-action btn-ghost">Restablecer</button>
         </div>
       </div>
     </header>
+
 
     <section class="shared-site-bar" aria-label="Datos generales del sitio">
       <div class="shared-bar-grid-4">
@@ -977,6 +975,7 @@
     </section>
 
     <!-- PESTAÑA 5: DIAGRAMA RUTA AL SITIO -->
+
     <section id="tabRuta" class="tab-panel" role="tabpanel" hidden>
       <div class="grid-form">
         <div class="field">
@@ -1020,7 +1019,9 @@
         </div>
       </div>
     </section>
+
     <!-- PESTAÑA 6: PANORÁMICO 360° -->
+
     <section id="tabPanoramico360" class="tab-panel" role="tabpanel" hidden>
       <style>
         #tabPanoramico360 {
@@ -1928,24 +1929,10 @@
         document.fonts.ready.then(() => window.draw());
       })();
       </script>
-    <!-- PESTAÑA 8: AUTOLLENADO F9 -->
-    <section id="tabAutollenadoF9" class="tab-panel" role="tabpanel" hidden>
-      <link rel="stylesheet" href="estilos.css">
-      <style>
-        #tabAutollenadoF9 .editor-box { margin-top: 25px; border-top: 2px solid #ddd; padding-top: 20px; }
-        #tabAutollenadoF9 .tabs { display: flex; gap: 5px; margin-bottom: 15px; }
-        #tabAutollenadoF9 .tab-btn { flex: 1; padding: 10px; border: 1px solid #0056b3; background: #fff; color: #0056b3; cursor: pointer; font-weight: bold; border-radius: 6px; }
-        #tabAutollenadoF9 .tab-btn.active { background: #0056b3; color: #fff; }
-        #tabAutollenadoF9 .fila-edit { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; background: #f9f9f9; padding: 6px; border-radius: 5px; border: 1px solid #eee; }
-        #tabAutollenadoF9 .fila-num { width: 35px; font-weight: bold; font-size: 12px; color: #555; }
-        #tabAutollenadoF9 .fila-edit select { padding: 5px; border-radius: 4px; border: 1px solid #ccc; }
-        #tabAutollenadoF9 .fila-edit input { flex: 1; padding: 5px; border-radius: 4px; border: 1px solid #ccc; }
-        #tabAutollenadoF9 .acciones-editor { display: flex; gap: 10px; margin-top: 15px; }
-        #tabAutollenadoF9 .btn-guardar { flex: 2; background: #0056b3; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
-        #tabAutollenadoF9 .btn-reset { flex: 1; background: #dc3545; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
-      </style>
 
-      <div class="contenedor" style="max-width: 750px;">
+       <!-- PESTAÑA 8: AUTOLLENADO F9 -->
+    <section id="tabAutollenadoF9" class="tab-panel" role="tabpanel" hidden>
+      <div class="contenedor">
         <h1>⚡ Herramienta de Autollenado F9</h1>
         <p style="text-align: center; color: #555;">Instala el botón en tu navegador o personaliza las respuestas de cada formato.</p>
 
@@ -1965,7 +1952,6 @@
           </div>
         </div>
 
-        <!-- PASO 3 UBICADO ANTES DE EDITAR -->
         <div class="paso">
           <h3>Paso 3: Uso en el formulario</h3>
           <ol style="margin: 0; padding-left: 20px;">
@@ -1975,7 +1961,6 @@
           </ol>
         </div>
 
-        <!-- SECCIÓN DE EDICIÓN DE FORMATOS -->
         <div class="editor-box">
           <h2 style="color: #0056b3; font-size: 18px; margin-top: 0;">✏️ Personalizar Textos y Opciones por Formato</h2>
           <p style="font-size: 13px; color: #666;">Si editas algún campo, haz clic en <b>Guardar y Actualizar Botón</b> y vuelve a arrastrar el botón azul de arriba a tu barra de marcadores.</p>
@@ -1998,18 +1983,23 @@
       <script src="datos.js"></script>
       <script>
         const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
-        let datosEditados = JSON.parse(localStorage.getItem('F9_CUSTOM_DATA')) || JSON.parse(JSON.stringify(FORMATOS_F9));
+        const formatosPorDefectoF9 = (typeof FORMATOS_F9 !== 'undefined') ? FORMATOS_F9 : {
+          monopolo: [{ t: 'F', o: 'OK', c: 'Estructura monopolo conforme.' }],
+          formato2: [{ t: 'F', o: 'OK', c: 'Torre autosoportada conforme.' }],
+          rooftop: [{ t: 'F', o: 'OK', c: 'Estructura rooftop conforme.' }]
+        };
+        let datosEditados = JSON.parse(localStorage.getItem('F9_CUSTOM_DATA')) || JSON.parse(JSON.stringify(formatosPorDefectoF9));
         let tabActual = 'monopolo';
 
         function renderizarEditor() {
           const contenedor = document.getElementById('lista-campos');
+          if (!contenedor) return;
           contenedor.innerHTML = '';
-          const lista = datosEditados[tabActual];
+          const lista = datosEditados[tabActual] || [];
 
           lista.forEach((item, index) => {
             const div = document.createElement('div');
             div.className = 'fila-edit';
-            
             if (item.t === 'X') {
               div.innerHTML = `<span class="fila-num">#${index + 1}</span><span style="color:#888; font-size:13px;">⏭️ Fila omitida (Saltar)</span>`;
             } else if (item.t === 'S4') {
@@ -2055,22 +2045,22 @@
             };
             document.body.appendChild(s1);
           })();`;
-          
           const bookmarkletUrl = 'javascript:' + encodeURIComponent(loaderCode);
-          document.getElementById('link-bookmarklet').href = bookmarkletUrl;
+          const link = document.getElementById('link-bookmarklet');
+          if (link) link.href = bookmarkletUrl;
           return bookmarkletUrl;
         }
 
         function guardarCambios() {
           localStorage.setItem('F9_CUSTOM_DATA', JSON.stringify(datosEditados));
           actualizarBookmarklet();
-          alert('✅ ¡Cambios guardados! Ahora arrastra nuevamente el botón azul "⚡ Autollenado F9" a tu barra de marcadores (y borra el anterior) para usar tus nuevos textos.');
+          alert('✅ ¡Cambios guardados! Arrastra nuevamente el botón azul "⚡ Autollenado F9" a tu barra de marcadores.');
         }
 
         function restaurarOriginal() {
-          if(confirm('¿Seguro que deseas volver a los textos originales de fábrica?')){
+          if (confirm('¿Seguro que deseas volver a los textos originales de fábrica?')) {
             localStorage.removeItem('F9_CUSTOM_DATA');
-            datosEditados = JSON.parse(JSON.stringify(FORMATOS_F9));
+            datosEditados = JSON.parse(JSON.stringify(formatosPorDefectoF9));
             renderizarEditor();
             actualizarBookmarklet();
             alert('🔄 Valores originales restaurados.');
