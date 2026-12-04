@@ -1,0 +1,187 @@
+﻿/* =========================================================
+   PESTAÑA 8: AUTOLLENADO F9 (ENCAPSULADO)
+   ========================================================= */
+#tabAutollenadoF9 {
+  background-color: #f4f7f6;
+  color: #333333;
+  padding: 20px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+}
+
+#tabAutollenadoF9 .contenedor {
+  width: 100%;
+  max-width: 750px;
+  background: #ffffff;
+  padding: 28px;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e2e8f0;
+}
+
+#tabAutollenadoF9 h1 {
+  color: #0056b3;
+  margin-top: 0;
+  font-size: 24px;
+  text-align: center;
+}
+
+#tabAutollenadoF9 .paso {
+  background: #eef5fc;
+  border-left: 4px solid #0056b3;
+  padding: 15px;
+  margin-bottom: 18px;
+  border-radius: 0 8px 8px 0;
+}
+
+#tabAutollenadoF9 .paso h3 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  color: #004085;
+}
+
+#tabAutollenadoF9 .zona-arrastre {
+  text-align: center;
+  padding: 22px;
+  border: 2px dashed #007bff;
+  border-radius: 10px;
+  background: #f8fbff;
+  margin: 16px 0;
+}
+
+#tabAutollenadoF9 .bookmarklet-btn {
+  display: inline-block;
+  background: #007bff;
+  color: #ffffff !important;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 18px;
+  padding: 14px 28px;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
+  cursor: grab;
+}
+
+#tabAutollenadoF9 .bookmarklet-btn:hover {
+  background: #0056b3;
+}
+
+#tabAutollenadoF9 .btn-copiar {
+  background: #28a745;
+  color: #ffffff;
+  border: none;
+  padding: 10px 18px;
+  font-size: 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+#tabAutollenadoF9 .btn-copiar:hover {
+  background: #218838;
+}
+
+#tabAutollenadoF9 .nota {
+  font-size: 13px;
+  color: #666666;
+  text-align: center;
+}
+
+#tabAutollenadoF9 kbd {
+  background: #eeeeee;
+  border-radius: 3px;
+  border: 1px solid #b4b4b4;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-family: monospace;
+}
+
+#tabAutollenadoF9 .editor-box {
+  margin-top: 24px;
+  border-top: 2px solid #dddddd;
+  padding-top: 20px;
+}
+
+#tabAutollenadoF9 .tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+#tabAutollenadoF9 .tab-btn {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #0056b3;
+  background: #ffffff;
+  color: #0056b3;
+  cursor: pointer;
+  font-weight: bold;
+  border-radius: 6px;
+}
+
+#tabAutollenadoF9 .tab-btn.active {
+  background: #0056b3;
+  color: #ffffff;
+}
+
+#tabAutollenadoF9 .fila-edit {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+  background: #f9f9f9;
+  padding: 6px 8px;
+  border-radius: 5px;
+  border: 1px solid #eeeeee;
+}
+
+#tabAutollenadoF9 .fila-num {
+  width: 35px;
+  font-weight: bold;
+  font-size: 12px;
+  color: #555555;
+}
+
+#tabAutollenadoF9 .fila-edit select,
+#tabAutollenadoF9 .fila-edit input {
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid #cccccc;
+  font-size: 13px;
+}
+
+#tabAutollenadoF9 .fila-edit input {
+  flex: 1;
+}
+
+#tabAutollenadoF9 .acciones-editor {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+#tabAutollenadoF9 .btn-guardar {
+  flex: 2;
+  background: #0056b3;
+  color: #ffffff;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#tabAutollenadoF9 .btn-reset {
+  flex: 1;
+  background: #dc3545;
+  color: #ffffff;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}

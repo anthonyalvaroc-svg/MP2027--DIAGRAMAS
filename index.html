@@ -1,0 +1,2099 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de Esquemas Técnicos ATP (8 Módulos)</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com"
+    crossorigin=""
+  />
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="header-row">
+        <div>
+           <h1 class="main-title">GENERADOR DIAGRAMAS ATP</h1>
+            <p class="main-subtitle">Completa los datos técnicos o importa desde tus fotos/Excel y descarga cada plano en PNG</p>
+        </div>
+        <div class="header-actions-top">
+          <button type="button" id="btnNuevoSitioConBase" class="btn-action btn-ghost">Nuevo Sitio (Usar Plantilla)</button>
+          <button type="button" id="btnDescargarTodoLote" class="btn-action btn-primary">Descargar Todo (F10)</button>
+          <button type="button" id="btnResetTodo" class="btn-action btn-ghost">Restablecer</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="shared-site-bar" aria-label="Datos generales del sitio">
+      <div class="shared-bar-grid-4">
+        <div class="field">
+          <label for="sitio">CÓDIGO / NOMBRE DEL SITIO (Todas las pestañas)</label>
+          <input type="text" id="sitio" value="LI0123_SITIO" placeholder="Ej. LI0123_SITIO" />
+        </div>
+        <div class="field">
+          <label for="globalTipoTorre">TIPO DE TORRE (Sincroniza Pestañas 1, 2, 3 y 4)</label>
+          <select id="globalTipoTorre">
+            <option value="arbol">1. Torre público tipo árbol</option>
+            <option value="monopolo">2. Torre monopolo (3 roldanas)</option>
+            <option value="autosoportada_normal">3. Autosoportada (roldana normal)</option>
+            <option value="arriostrada_escalera_gato">4. Arriostrada con escalera gato</option>
+            <option value="ventada_edificio">5. Ventada con edificio</option>
+            <option value="ventada_piso">6. Ventada de piso</option>
+            <option value="autosoportada_encima">7. Autosoportada (roldana encima)</option>
+            <option value="arriostrada_edificio_normal">8. Arriostrada con edificio normal</option>
+            <option value="autosoportada_sin_roldana">9. Autosoportada sin roldana</option>
+            <option value="estructura_especial">10. Torre estructura especial</option>
+            <option value="autosoportada_rooftop">11. Autosoportada rooftop</option>
+            <option value="monopolo_1_roldana">12. Monopolo 1 roldana</option>
+            <option value="monopolo_2_roldanas">13. Monopolo 2 roldanas</option>
+            <option value="monoposte">14. Torre monoposte</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="globalAlturaTorre">ALTURA TOTAL TORRE (m) (Sincroniza 3 y 4)</label>
+          <input type="number" id="globalAlturaTorre" step="0.01" min="0" value="30.00" />
+        </div>
+        <div class="shared-sync-badge">
+          8 Pestañas Sincronizadas • Atajo: Ctrl+Enter descarga
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Esquemas disponibles">
+      <button type="button" class="tab-btn active" data-tab="tabSpat" role="tab" aria-selected="true" tabindex="0">
+        1. F12M - SPAT
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabPerimetro" role="tab" aria-selected="false" tabindex="-1">
+        2. Esquema 1 - Perímetro
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabTorre" role="tab" aria-selected="false" tabindex="-1">
+        3. Esquema 2 - Torre
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabEquipos" role="tab" aria-selected="false" tabindex="-1">
+        4. Equipos en Torre
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabRuta" role="tab" aria-selected="false" tabindex="-1">
+        5. Ruta al Sitio
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabPanoramico360" role="tab" aria-selected="false" tabindex="-1">
+        6. Panorámico 360
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabDiagramaTablero" role="tab" aria-selected="false" tabindex="-1">
+        7. Diagrama Tablero
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabAutollenadoF9" role="tab" aria-selected="false" tabindex="-1">
+        8. Autollenado F9
+      </button>
+    </nav>
+
+    <!-- PESTAÑA 1: F12M - SPAT -->
+    <section id="tabSpat" class="tab-panel active" role="tabpanel">
+      <div class="grid-form">
+        <div class="field">
+          <label for="spatTipoTorre">Símbolo de Torre</label>
+          <select id="spatTipoTorre">
+            <option value="auto_cuadrado">Autosoportada (Cuadrada)</option>
+            <option value="auto_triangulo">Autosoportada (Triangular)</option>
+            <option value="monopolo" selected>Monopolo / Árbol</option>
+            <option value="ventada">Ventada</option>
+            <option value="arriostrada">Arriostrada</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cantidadPozos">Cantidad de Pozos (PT)</label>
+          <select id="cantidadPozos">
+            <option value="1">1 Pozo (PT01)</option>
+            <option value="2">2 Pozos (PT01 - PT02)</option>
+            <option value="3" selected>3 Pozos (PT01 - PT03)</option>
+            <option value="4">4 Pozos (PT01 - PT04)</option>
+            <option value="5">5 Pozos (PT01 - PT05)</option>
+            <option value="6">6 Pozos (PT01 - PT06)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="val50">Medición 50% - 15 MTS (OHMS)</label>
+          <input type="number" id="val50" step="0.01" min="0" value="2.15" />
+        </div>
+        <div class="field">
+          <label for="val60">Medición 60% - 18 MTS (OHMS)</label>
+          <input type="number" id="val60" step="0.01" min="0" value="2.20" />
+        </div>
+        <div class="field">
+          <label for="val70">Medición 70% - 21 MTS (OHMS)</label>
+          <input type="number" id="val70" step="0.01" min="0" value="2.28" />
+        </div>
+      </div>
+
+      <div id="avisoSpat" class="notice" hidden></div>
+
+      <div class="actions">
+        <button type="button" id="btnActualizarSpat" class="btn-action btn-secondary">Actualizar Vista</button>
+        <button type="button" id="btnDescargarSpat" class="btn-action btn-primary">Descargar PNG (SPAT)</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="canvasSpat" width="1020" height="1040"></canvas>
+      </div>
+    </section>
+    <!-- PESTAÑA 2: ESQUEMA 1 - PERÍMETRO (FORMATO GMS Y DECIMAL) -->
+    <section id="tabPerimetro" class="tab-panel" role="tabpanel" hidden>
+      <div class="grid-form">
+        <div class="field">
+          <label for="perAncho">Ancho Horizontal (MTS)</label>
+          <input type="number" id="perAncho" step="0.01" min="0.1" value="8.10" />
+        </div>
+        <div class="field">
+          <label for="perLargo">Largo Vertical (MTS)</label>
+          <input type="number" id="perLargo" step="0.01" min="0.1" value="10.00" />
+        </div>
+        <div class="field">
+          <label for="perTipoTorre">Símbolo de Torre</label>
+          <select id="perTipoTorre">
+            <option value="auto_cuadrado">Autosoportada (Cuadrada)</option>
+            <option value="auto_triangulo">Autosoportada (Triangular)</option>
+            <option value="monopolo" selected>Monopolo / Árbol</option>
+            <option value="ventada">Ventada</option>
+            <option value="arriostrada">Arriostrada</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="perFormatoCoord">Formato de Coordenadas</label>
+          <select id="perFormatoCoord">
+            <option value="gms" selected>Grados, Minutos y Segundos (GMS)</option>
+            <option value="decimal">Grados Decimales (-11.8645, -77.0765)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-form">
+        <div class="field">
+          <label for="coordA">Coordenada A (Sup. Izq. - Sincroniza Ruta)</label>
+          <input type="text" id="coordA" value="11°51'52.24&quot;S 77°04'35.55&quot;W" />
+        </div>
+        <div class="field">
+          <label for="coordB">Coordenada B (Sup. Der.)</label>
+          <input type="text" id="coordB" value="11°51'52.24&quot;S 77°04'35.29&quot;W" />
+        </div>
+        <div class="field">
+          <label for="coordC">Coordenada C (Inf. Der.)</label>
+          <input type="text" id="coordC" value="11°51'52.55&quot;S 77°04'35.28&quot;W" />
+        </div>
+        <div class="field">
+          <label for="coordD">Coordenada D (Inf. Izq.)</label>
+          <input type="text" id="coordD" value="11°51'52.56&quot;S 77°04'35.55&quot;W" />
+        </div>
+      </div>
+
+      <div id="avisoPerimetro" class="notice" hidden></div>
+
+      <div class="actions">
+        <button type="button" id="btnConvertirCoordsGMS" class="btn-action btn-ghost">Formatear a GMS (00°00'00.00")</button>
+        <button type="button" id="btnActualizarPer" class="btn-action btn-secondary">Actualizar Vista</button>
+        <button type="button" id="btnDescargarPer" class="btn-action btn-primary">Descargar PNG (Perímetro)</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="canvasPerimetro" width="1020" height="820"></canvas>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: ESQUEMA 2 - TORRE (14 MODELOS) -->
+    <section id="tabTorre" class="tab-panel" role="tabpanel" hidden>
+      <div class="grid-form">
+        <div class="field">
+          <label for="torreTipo">Modelo de Torre (14 tipos)</label>
+          <select id="torreTipo">
+            <option value="arbol">1. Torre público tipo árbol</option>
+            <option value="monopolo">2. Torre monopolo (3 roldanas)</option>
+            <option value="autosoportada_normal">3. Torre autosoportada (roldana normal)</option>
+            <option value="arriostrada_escalera_gato">4. Torre arriostrada con escalera gato</option>
+            <option value="ventada_edificio">5. Torre ventada con edificio</option>
+            <option value="ventada_piso">6. Torre ventada de piso</option>
+            <option value="autosoportada_encima">7. Torre autosoportada (roldana encima)</option>
+            <option value="arriostrada_edificio_normal">8. Torre arriostrada con edificio normal</option>
+            <option value="autosoportada_sin_roldana">9. Torre autosoportada sin roldana</option>
+            <option value="estructura_especial">10. Torre estructura especial</option>
+            <option value="autosoportada_rooftop">11. Torre autosoportada rooftop</option>
+            <option value="monopolo_1_roldana">12. Torre monopolo 1 roldana</option>
+            <option value="monopolo_2_roldanas">13. Torre monopolo 2 roldanas</option>
+            <option value="monoposte">14. Torre monoposte</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="alturaTorre">Altura Torre + Base / Pedestal (m)</label>
+          <input type="number" id="alturaTorre" step="0.01" min="0" value="30.00" />
+        </div>
+        <div class="field">
+          <label for="alturaBase">Altura Base / Pedestal (m)</label>
+          <input type="number" id="alturaBase" step="0.01" min="0" value="1.20" />
+        </div>
+        <div class="field grp-roldana-std">
+          <label for="roldanaSup">Altura Roldana Superior (m)</label>
+          <input type="number" id="roldanaSup" step="0.01" min="0" value="28.50" />
+        </div>
+        <div class="field grp-roldana-std">
+          <label for="roldanaInf">Altura Roldana Inferior (m)</label>
+          <input type="number" id="roldanaInf" step="0.01" min="0" value="27.30" />
+        </div>
+        <div class="field grp-monopolo" hidden>
+          <label for="rol1Sup">Altura Roldana 1 Superior (m)</label>
+          <input type="number" id="rol1Sup" step="0.01" min="0" value="29.00" />
+        </div>
+        <div class="field grp-monopolo" hidden>
+          <label for="rol1Inf">Altura Roldana 1 Inferior (m)</label>
+          <input type="number" id="rol1Inf" step="0.01" min="0" value="27.80" />
+        </div>
+        <div class="field grp-monopolo" hidden>
+          <label for="rol2Sup">Altura Roldana 2 Superior (m)</label>
+          <input type="number" id="rol2Sup" step="0.01" min="0" value="26.00" />
+        </div>
+        <div class="field grp-monopolo" hidden>
+          <label for="rol2Inf">Altura Roldana 2 Inferior (m)</label>
+          <input type="number" id="rol2Inf" step="0.01" min="0" value="24.80" />
+        </div>
+        <div class="field grp-monopolo" hidden>
+          <label for="rol3Sup">Altura Roldana 3 Superior (m)</label>
+          <input type="number" id="rol3Sup" step="0.01" min="0" value="23.00" />
+        </div>
+        <div class="field grp-monopolo" hidden>
+          <label for="rol3Inf">Altura Roldana 3 Inferior (m)</label>
+          <input type="number" id="rol3Inf" step="0.01" min="0" value="21.80" />
+        </div>
+        <div class="field grp-escalera" hidden>
+          <label for="alturaEscaleraGato">Altura Escalera Gato (m)</label>
+          <input type="number" id="alturaEscaleraGato" step="0.01" min="0" value="2.40" />
+        </div>
+        <div class="field grp-edificio" hidden>
+          <label for="alturaEdificio">Altura Edificio sin Parapeto (m)</label>
+          <input type="number" id="alturaEdificio" step="0.01" min="0" value="12.00" />
+        </div>
+        <div class="field">
+          <label for="customTorreImg">Imagen base de este modelo (opcional)</label>
+          <input type="file" id="customTorreImg" accept="image/*" />
+        </div>
+      </div>
+
+      <div id="avisoTorre" class="notice" hidden></div>
+
+      <div class="actions">
+        <button type="button" id="btnActualizarTorre" class="btn-action btn-secondary">Actualizar Vista</button>
+        <button type="button" id="btnDescargarTorre" class="btn-action btn-primary">Descargar PNG (Torre)</button>
+        <button type="button" id="btnRestaurarImgTorre" class="btn-action btn-ghost" hidden>Restaurar Imagen Original</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="canvasTorre" width="900" height="1120"></canvas>
+      </div>
+    </section>
+    <!-- PESTAÑA 4: ESQUEMA DE EQUIPOS EN TORRE (NUEVO EDITOR INTERACTIVO) -->
+    <section id="tabEquipos" class="tab-panel" role="tabpanel" hidden>
+      <style>
+        #tabEquipos {
+          --bg-body: #eef1f5; --bg-panel: #ffffff; --text-main: #222222;
+          --text-muted: #555555; --border-color: #cccccc; --bg-visor: #cfd8dc;
+          --bg-item: #ffffff; --bg-item-hover: #e3f2fd; --bg-input: #ffffff;
+          color: var(--text-main);
+        }
+        #tabEquipos.oscuro {
+          --bg-body: #121212; --bg-panel: #1e1e1e; --text-main: #e0e0e0;
+          --text-muted: #aaaaaa; --border-color: #444444; --bg-visor: #2a2a2a;
+          --bg-item: #252526; --bg-item-hover: #333842; --bg-input: #2d2d2d;
+          background: var(--bg-body);
+          padding: 12px;
+          border-radius: 10px;
+        }
+        #tabEquipos .eq-panel {
+          background: var(--bg-panel); padding: 12px 18px; border-radius: 8px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.15); margin-bottom: 10px;
+          border: 1px solid var(--border-color);
+        }
+        #tabEquipos .encabezado-top {
+          display: flex; justify-content: space-between; align-items: center;
+          margin-bottom: 10px; gap: 10px; flex-wrap: wrap;
+        }
+        #tabEquipos h2.eq-titulo {
+          margin: 0; font-weight: 800; color: #e53935; font-size: 17px;
+          letter-spacing: 0.5px; text-transform: uppercase;
+        }
+        #tabEquipos h2.eq-titulo span {
+          color: var(--text-main); border-bottom: 2px solid #e53935; padding-bottom: 2px;
+        }
+        #tabEquipos .acciones-top { display: flex; gap: 10px; align-items: center; }
+        #tabEquipos .fila-controles { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 8px; }
+        #tabEquipos .caja { display: flex; flex-direction: column; font-size: 11px; font-weight: bold; }
+        #tabEquipos input[type="file"],
+        #tabEquipos input[type="range"],
+        #tabEquipos input[type="text"] {
+          margin-top: 3px; padding: 5px; border: 1px solid var(--border-color);
+          border-radius: 4px; background: var(--bg-input); color: var(--text-main);
+        }
+        #tabEquipos button {
+          padding: 7px 11px; border: none; border-radius: 5px; cursor: pointer;
+          font-weight: bold; font-size: 12px; transition: 0.2s;
+        }
+        #tabEquipos button:hover { opacity: 0.88; }
+        #tabEquipos .btn-azul { background: #1565c0; color: #fff; }
+        #tabEquipos .btn-morado { background: #6a1b9a; color: #fff; }
+        #tabEquipos .btn-teal { background: #00695c; color: #fff; }
+        #tabEquipos .btn-naranja { background: #ef6c00; color: #fff; }
+        #tabEquipos .btn-gris { background: #616161; color: #fff; }
+        #tabEquipos .btn-verde { background: #2e7d32; color: #fff; }
+        #tabEquipos .btn-descarga-grande {
+          background: #2e7d32; color: #fff; padding: 10px 18px; font-size: 14px;
+          border-radius: 6px; box-shadow: 0 3px 8px rgba(46,125,50,0.35); letter-spacing: 0.3px;
+        }
+        #tabEquipos .btn-tema { background: #37474f; color: #fff; border: 1px solid #546e7a; padding: 8px 12px; }
+        #tabEquipos .barra-estado {
+          background: #111111; color: #00e676; padding: 8px 12px; border-radius: 5px;
+          font-size: 13px; font-weight: bold; border: 1px solid #333;
+        }
+        #tabEquipos .atajos { font-size: 11px; color: var(--text-muted); margin-top: 5px; }
+        #tabEquipos .modal-pegar {
+          display: none; margin-top: 8px; background: var(--bg-body); padding: 8px;
+          border: 1px solid var(--border-color); border-radius: 6px;
+        }
+        #tabEquipos textarea {
+          width: 100%; height: 85px; font-family: monospace; font-size: 12px;
+          margin-bottom: 5px; background: var(--bg-input); color: var(--text-main);
+          border: 1px solid var(--border-color);
+        }
+        #tabEquipos .area-trabajo { display: flex; gap: 12px; height: 73vh; min-height: 520px; }
+        #tabEquipos .panel-lista {
+          width: 245px; background: var(--bg-panel); border-radius: 8px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.15); border: 1px solid var(--border-color);
+          display: flex; flex-direction: column; overflow: hidden;
+        }
+        #tabEquipos .panel-lista h3 {
+          margin: 0; padding: 10px; background: #263238; color: #fff;
+          font-size: 13px; text-align: center;
+        }
+        #tabEquipos .lista-items { flex: 1; overflow-y: auto; padding: 6px; }
+        #tabEquipos .grupo-op {
+          background: #37474f; color: #fff; font-size: 11px; font-weight: bold;
+          padding: 5px 8px; border-radius: 4px; margin: 6px 0 4px 0;
+          text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        #tabEquipos .item-eq {
+          padding: 6px 9px; margin-bottom: 4px; border-radius: 4px; font-size: 12px;
+          font-weight: bold; cursor: pointer; background: var(--bg-item);
+          color: var(--text-main); border: 1px solid var(--border-color);
+          display: flex; justify-content: space-between;
+        }
+        #tabEquipos .item-eq:hover { background: var(--bg-item-hover); }
+        #tabEquipos .item-eq.activo { background: #1976d2; border-color: #1565c0; color: #ffffff; }
+        #tabEquipos .item-eq.hecho { background: #1b5e20; border-color: #2e7d32; color: #ffffff; }
+        #tabEquipos .contenedor-canvas {
+          flex: 1; position: relative; overflow: hidden; background: var(--bg-visor);
+          border-radius: 8px; border: 2px solid var(--border-color); display: block;
+        }
+        #tabEquipos canvas#lienzo {
+          transform-origin: 0 0; cursor: crosshair;
+          box-shadow: 0 3px 10px rgba(0,0,0,0.4); background: #fff;
+        }
+      </style>
+
+      <div class="eq-panel">
+        <div class="encabezado-top">
+          <h2 class="eq-titulo" id="tituloPrincipal">F10 ATP - ETIQUETADO EQUIPOS EN TORRE DEL SITE <span id="lblTituloSitio">[ESTACIÓN]</span></h2>
+          <div class="acciones-top">
+            <button type="button" class="btn-tema" id="btnTema">🌙 Modo Oscuro</button>
+            <button type="button" class="btn-descarga-grande" id="btnGuardar">⬇ DESCARGAR IMAGEN FINAL (Ctrl+S)</button>
+          </div>
+        </div>
+
+        <div class="fila-controles">
+          <div class="caja">
+            <label for="inputFoto">1. Foto Torre (o Ctrl+V):</label>
+            <input type="file" id="inputFoto" accept="image/*">
+          </div>
+          <div class="caja">
+            <label for="txtNombreTorre">Nombre de la Estación:</label>
+            <input type="text" id="txtNombreTorre" placeholder="Ej. WIRACOCHA TEMP" style="width: 185px; font-weight:bold;">
+          </div>
+          <button type="button" class="btn-azul" id="btnTogglePegar">2. Pegar Tabla Web ATP</button>
+          <button type="button" class="btn-morado" id="btnAutoAltura">Auto-Ordenar (2 Clics)</button>
+          <button type="button" class="btn-teal" id="btnAlinear">Alinear Columnas</button>
+          <button type="button" class="btn-teal" id="btnRecortar">Recortar Foto</button>
+          <button type="button" class="btn-verde" id="btnConfirmarRecorte" style="display:none;">Aplicar Recorte (Enter)</button>
+        </div>
+
+        <div class="fila-controles">
+          <button type="button" class="btn-azul" id="btnLado">Invertir Lado (Espacio)</button>
+          <button type="button" class="btn-naranja" id="btnDeshacer">Deshacer (Ctrl+Z)</button>
+          <button type="button" class="btn-gris" id="btnResetZoom">Centrar (100%)</button>
+          <button type="button" class="btn-gris" id="btnReiniciar">Limpiar Todo</button>
+          <div class="caja">
+            <label for="rangoTam">Texto: <span id="lblTam">18</span>px</label>
+            <input type="range" id="rangoTam" min="10" max="45" value="18" style="width: 80px;">
+          </div>
+          <div class="caja">
+            <label for="rangoBrillo">Brillo: <span id="lblBrillo">100</span>%</label>
+            <input type="range" id="rangoBrillo" min="50" max="180" value="100" style="width: 80px;">
+          </div>
+          <div class="caja">
+            <label for="rangoContraste">Contraste: <span id="lblContraste">100</span>%</label>
+            <input type="range" id="rangoContraste" min="50" max="180" value="100" style="width: 80px;">
+          </div>
+          <label style="font-size:12px; font-weight:bold; display:flex; align-items:center; gap:4px;">
+            <input type="checkbox" id="chkAgruparRRU" checked> Agrupar 2-3 RRU
+          </label>
+        </div>
+
+        <div class="modal-pegar" id="panelPegar">
+          <textarea id="txtTablaATP" placeholder="Copia las filas de la tabla '1.- LEYENDA DE EQUIPOS EN TORRE' en la web de ATP y pégalas aquí (Ctrl+V)..."></textarea>
+          <button type="button" class="btn-verde" id="btnProcesarTexto">Cargar Equipos Pegados</button>
+        </div>
+
+        <div class="barra-estado" id="estado">Sube o pega (Ctrl+V) la foto de la torre y pega la tabla de equipos de ATP.</div>
+        <div class="atajos"><b>Atajos:</b> [Rueda Mouse] Zoom | [Arrastrar foto] Mover vista | [Clic Der. en etiqueta] Editar texto | [Doble Clic / Supr] Borrar | [Ctrl+S] Descargar Imagen</div>
+      </div>
+
+      <div class="area-trabajo">
+        <div class="panel-lista" id="panelIzq">
+          <h3>Operadores Izquierda (<span id="conteoProgreso">0/0</span>)</h3>
+          <div class="lista-items" id="listaEquiposIzq"></div>
+        </div>
+        <div class="contenedor-canvas" id="visor">
+          <canvas id="lienzo"></canvas>
+        </div>
+        <div class="panel-lista" id="panelDer" style="display:none;">
+          <h3>Operadores Derecha</h3>
+          <div class="lista-items" id="listaEquiposDer"></div>
+        </div>
+      </div>
+      <script>
+        (function() {
+          const seccionTab = document.getElementById('tabEquipos');
+          const visor = document.getElementById('visor');
+          const canvas = document.getElementById('lienzo');
+          const ctx = canvas.getContext('2d');
+          const estado = document.getElementById('estado');
+          const inputNombreTorre = document.getElementById('txtNombreTorre');
+          const inputSitioGlobal = document.getElementById('sitio');
+          const lblTituloSitio = document.getElementById('lblTituloSitio');
+          const listaIzqUI = document.getElementById('listaEquiposIzq');
+          const listaDerUI = document.getElementById('listaEquiposDer');
+          const panelDer = document.getElementById('panelDer');
+          const btnTema = document.getElementById('btnTema');
+
+          const tabActiva = () => seccionTab && !seccionTab.hidden;
+
+          function actualizarTituloSitio() {
+            const nombre = inputNombreTorre.value.trim().toUpperCase();
+            lblTituloSitio.textContent = nombre || '[ESTACIÓN]';
+          }
+
+          if (inputSitioGlobal) {
+            if (!inputNombreTorre.value.trim() && inputSitioGlobal.value.trim()) {
+              inputNombreTorre.value = inputSitioGlobal.value.trim();
+              actualizarTituloSitio();
+            }
+            inputSitioGlobal.addEventListener('input', () => {
+              inputNombreTorre.value = inputSitioGlobal.value;
+              actualizarTituloSitio();
+              guardarSesionLocal();
+            });
+          }
+
+          function aplicarTema(esOscuro) {
+            seccionTab.classList.toggle('oscuro', esOscuro);
+            btnTema.textContent = esOscuro ? '☀️ Modo Claro' : '🌙 Modo Oscuro';
+            localStorage.setItem('f10_tema_oscuro', esOscuro ? '1' : '0');
+          }
+          btnTema.addEventListener('click', () => aplicarTema(!seccionTab.classList.contains('oscuro')));
+          if (localStorage.getItem('f10_tema_oscuro') === '1') aplicarTema(true);
+
+          let imagenBase = null, equiposCrudos = [], equipos = [], etiquetas = [], ladoManual = null;
+          let indiceSeleccionado = 0, modoAutoAltura = 0, puntoCima = null;
+          let arrastrandoIdx = -1, piezaArrastrada = null, hoverIdx = -1, hoverPieza = null;
+          let mouseActual = { x: -999, y: -999 }, seMovioElMouse = false;
+          let zoom = 1, panX = 0, panY = 0, paneando = false, inicioPan = { x: 0, y: 0 };
+          let modoRecorte = false, cajaRecorte = null, esquinaRecorteActiva = null;
+
+          function guardarSesionLocal() {
+            try {
+              localStorage.setItem('f10_sesion', JSON.stringify({
+                nombreTorre: inputNombreTorre.value,
+                equiposCrudos, equipos, etiquetas, indiceSeleccionado
+              }));
+            } catch (e) {}
+          }
+
+          function cargarSesionLocal() {
+            try {
+              const data = JSON.parse(localStorage.getItem('f10_sesion'));
+              if (data && data.equipos && data.equipos.length) {
+                inputNombreTorre.value = data.nombreTorre || (inputSitioGlobal ? inputSitioGlobal.value : '');
+                actualizarTituloSitio();
+                equiposCrudos = data.equiposCrudos || [];
+                equipos = data.equipos || [];
+                etiquetas = data.etiquetas || [];
+                indiceSeleccionado = data.indiceSeleccionado || 0;
+                renderizarListaLateral();
+              }
+            } catch (e) {}
+          }
+
+          inputNombreTorre.addEventListener('input', () => {
+            actualizarTituloSitio();
+            if (inputSitioGlobal) inputSitioGlobal.value = inputNombreTorre.value;
+            guardarSesionLocal();
+          });
+
+          function aplicarTransformacion() {
+            canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+          }
+
+          function resetearVista() {
+            if (!imagenBase || !visor.clientWidth) return;
+            const escalaAjuste = Math.min((visor.clientWidth - 20) / canvas.width, (visor.clientHeight - 20) / canvas.height, 1);
+            zoom = escalaAjuste;
+            panX = (visor.clientWidth - canvas.width * zoom) / 2;
+            panY = (visor.clientHeight - canvas.height * zoom) / 2;
+            aplicarTransformacion();
+          }
+
+          new MutationObserver(() => {
+            if (tabActiva() && imagenBase) setTimeout(resetearVista, 30);
+          }).observe(seccionTab, { attributes: true, attributeFilter: ['hidden'] });
+
+          visor.addEventListener('wheel', e => {
+            if (!imagenBase) return;
+            e.preventDefault();
+            const rect = visor.getBoundingClientRect();
+            const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+            const factor = e.deltaY < 0 ? 1.18 : 0.85;
+            const nuevoZoom = Math.min(Math.max(0.2, zoom * factor), 6);
+            panX = mx - (mx - panX) * (nuevoZoom / zoom);
+            panY = my - (my - panY) * (nuevoZoom / zoom);
+            zoom = nuevoZoom;
+            aplicarTransformacion();
+          }, { passive: false });
+
+          const ORDEN_OPERADORES = ['ENTEL', 'CLARO', 'INTEGRATEL', 'BITEL', 'IPT'];
+
+          function renderizarListaLateral() {
+            listaIzqUI.innerHTML = '';
+            listaDerUI.innerHTML = '';
+            const puestos = new Set(etiquetas.map(et => et.etiqueta));
+            document.getElementById('conteoProgreso').textContent = `${puestos.size}/${equipos.length}`;
+
+            const operadoresPresentes = [...new Set(equipos.map(e => e.operador || 'OTROS'))];
+            operadoresPresentes.sort((a, b) => {
+              const ia = ORDEN_OPERADORES.indexOf(a), ib = ORDEN_OPERADORES.indexOf(b);
+              return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+            });
+
+            const usarAmbosLados = operadoresPresentes.length >= 2;
+            panelDer.style.display = usarAmbosLados ? 'flex' : 'none';
+            const mitad = Math.ceil(operadoresPresentes.length / 2);
+
+            operadoresPresentes.forEach((op, opIdx) => {
+              const contenedorDestino = (usarAmbosLados && opIdx >= mitad) ? listaDerUI : listaIzqUI;
+              const header = document.createElement('div');
+              header.className = 'grupo-op';
+              header.textContent = op;
+              contenedorDestino.appendChild(header);
+
+              equipos.forEach((eq, idx) => {
+                if ((eq.operador || 'OTROS') !== op) return;
+                const div = document.createElement('div');
+                const yaPuesto = puestos.has(eq.etiqueta);
+                div.className = 'item-eq' + (idx === indiceSeleccionado ? ' activo' : '') + (yaPuesto ? ' hecho' : '');
+                div.innerHTML = `<span>${eq.etiqueta}</span><span>${yaPuesto ? '✓' : eq.altura + 'm'}</span>`;
+                div.onclick = () => {
+                  indiceSeleccionado = idx;
+                  ladoManual = null;
+                  renderizarListaLateral();
+                  actualizarEstado();
+                };
+                contenedorDestino.appendChild(div);
+              });
+            });
+            if (imagenBase) resetearVista();
+          }
+
+          function avanzarSiguientePendiente() {
+            const puestos = new Set(etiquetas.map(et => et.etiqueta));
+            for (let i = 0; i < equipos.length; i++) {
+              const idx = (indiceSeleccionado + i) % equipos.length;
+              if (!puestos.has(equipos[idx].etiqueta)) { indiceSeleccionado = idx; return; }
+            }
+          }
+
+          function cargarImagenDesdeBlob(blob, nombreArchivo) {
+            const img = new Image();
+            img.onload = function() {
+              imagenBase = img; canvas.width = img.width; canvas.height = img.height;
+              resetearVista(); redibujar(); actualizarEstado();
+            };
+            img.src = URL.createObjectURL(blob);
+            if (nombreArchivo && !inputNombreTorre.value.trim()) {
+              inputNombreTorre.value = nombreArchivo.replace(/\.[^/.]+$/, "").replace(/\s+/g, " ");
+              actualizarTituloSitio();
+            }
+          }
+
+          document.getElementById('inputFoto').addEventListener('change', e => e.target.files[0] && cargarImagenDesdeBlob(e.target.files[0], e.target.files[0].name));
+          window.addEventListener('paste', e => {
+            if (!tabActiva()) return;
+            if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
+            for (let item of e.clipboardData.items) {
+              if (item.type.indexOf('image') !== -1) { cargarImagenDesdeBlob(item.getAsFile(), null); break; }
+            }
+          });
+          document.getElementById('btnTogglePegar').addEventListener('click', () => {
+            const p = document.getElementById('panelPegar');
+            p.style.display = p.style.display === 'block' ? 'none' : 'block';
+          });
+
+          document.getElementById('btnProcesarTexto').addEventListener('click', () => {
+            const texto = document.getElementById('txtTablaATP').value;
+            const regex = /(\d+)\s+(EXISTENTE|NUEVA)\s+([A-Z0-9_\-]+)\s+(RF|RRU|MW|TMA|GPS)\s+([\d.]+)\s+([\d.]+)/gi;
+            const lista = []; let m;
+            while ((m = regex.exec(texto)) !== null) {
+              lista.push({ item: m[1], operador: m[3].toUpperCase(), tipo: m[4].toUpperCase(), altura: parseFloat(m[5]), lado: parseFloat(m[6]) >= 180 ? 'IZQ' : 'DER' });
+            }
+            equiposCrudos = lista;
+            document.getElementById('panelPegar').style.display = 'none';
+            prepararListaFinal();
+          });
+
+          document.getElementById('chkAgruparRRU').addEventListener('change', () => { if (equiposCrudos.length) prepararListaFinal(); });
+
+          function prepararListaFinal() {
+            if (!equiposCrudos.length) { estado.textContent = "No se hallaron equipos EXISTENTE o NUEVA en el texto pegado."; return; }
+            const agrupar = document.getElementById('chkAgruparRRU').checked;
+            if (!agrupar) {
+              equipos = equiposCrudos.map(eq => ({ etiqueta: `${eq.tipo} ${eq.item}`, operador: eq.operador, altura: eq.altura, lado: eq.lado }));
+            } else {
+              const noRRU = equiposCrudos.filter(e => e.tipo !== 'RRU');
+              const rrus = equiposCrudos.filter(e => e.tipo === 'RRU').sort((a, b) => b.altura - a.altura);
+              const gruposRRU = [];
+              rrus.forEach(rru => {
+                const grupo = gruposRRU.find(g => g.operador === rru.operador && Math.abs(g.altura - rru.altura) <= 0.35 && g.items.length < 3);
+                if (grupo) grupo.items.push(rru.item);
+                else gruposRRU.push({ items: [rru.item], operador: rru.operador, altura: rru.altura, lado: rru.lado });
+              });
+              equipos = [
+                ...noRRU.map(o => ({ etiqueta: `${o.tipo} ${o.item}`, operador: o.operador, altura: o.altura, lado: o.lado })),
+                ...gruposRRU.map(g => ({ etiqueta: g.items.length > 1 ? `RRU ${g.items.join(', ')}` : `RRU ${g.items[0]}`, operador: g.operador, altura: g.altura, lado: g.lado }))
+              ];
+            }
+            equipos.sort((a, b) => b.altura - a.altura);
+            etiquetas = []; indiceSeleccionado = 0; ladoManual = null; modoAutoAltura = 0;
+            renderizarListaLateral(); redibujar(); actualizarEstado(); guardarSesionLocal();
+          }
+
+          document.getElementById('btnAlinear').addEventListener('click', () => {
+            if (!etiquetas.length) return;
+            const izqs = etiquetas.filter(e => e.tx < e.px);
+            const ders = etiquetas.filter(e => e.tx >= e.px);
+            if (izqs.length) { const minX = Math.min(...izqs.map(e => e.tx)); izqs.forEach(e => e.tx = minX); }
+            if (ders.length) { const maxX = Math.max(...ders.map(e => e.tx)); ders.forEach(e => e.tx = maxX); }
+            redibujar(); guardarSesionLocal();
+          });
+
+          document.getElementById('btnRecortar').addEventListener('click', () => {
+            if (!imagenBase) return;
+            modoRecorte = !modoRecorte;
+            const btnConfirmar = document.getElementById('btnConfirmarRecorte');
+            if (modoRecorte) {
+              const margenX = canvas.width * 0.08, margenY = canvas.height * 0.08;
+              cajaRecorte = { x1: margenX, y1: margenY, x2: canvas.width - margenX, y2: canvas.height - margenY };
+              btnConfirmar.style.display = 'inline-block';
+            } else {
+              cajaRecorte = null;
+              btnConfirmar.style.display = 'none';
+            }
+            redibujar(); actualizarEstado();
+          });
+
+          function confirmarRecorteEsquinas() {
+            if (!modoRecorte || !cajaRecorte) return;
+            const x = Math.min(cajaRecorte.x1, cajaRecorte.x2), y = Math.min(cajaRecorte.y1, cajaRecorte.y2);
+            const w = Math.abs(cajaRecorte.x2 - cajaRecorte.x1), h = Math.abs(cajaRecorte.y2 - cajaRecorte.y1);
+            if (w < 50 || h < 50) return;
+
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = w; tempCanvas.height = h;
+            tempCanvas.getContext('2d').drawImage(imagenBase, x, y, w, h, 0, 0, w, h);
+
+            const nuevaImg = new Image();
+            nuevaImg.onload = () => {
+              imagenBase = nuevaImg; canvas.width = w; canvas.height = h;
+              etiquetas.forEach(et => { et.px -= x; et.py -= y; et.tx -= x; et.ty -= y; });
+              modoRecorte = false; cajaRecorte = null;
+              document.getElementById('btnConfirmarRecorte').style.display = 'none';
+              resetearVista(); redibujar(); actualizarEstado(); guardarSesionLocal();
+            };
+            nuevaImg.src = tempCanvas.toDataURL('image/png');
+          }
+          document.getElementById('btnConfirmarRecorte').addEventListener('click', confirmarRecorteEsquinas);
+
+          function actualizarEstado() {
+            if (modoRecorte) estado.textContent = "MODO RECORTE: Arrastra las 4 ESQUINAS verdes y presiona 'Aplicar Recorte' (o Enter).";
+            else if (modoAutoAltura === 1) estado.textContent = "AUTO-ORDENAR (1/2): Haz clic en el CENTRO del equipo más ALTO visible.";
+            else if (modoAutoAltura === 2) estado.textContent = "AUTO-ORDENAR (2/2): Ahora haz clic en el CENTRO del equipo más BAJO visible.";
+            else if (!imagenBase && !equipos.length) estado.textContent = "Sube o pega (Ctrl+V) la foto de la torre y pega la tabla de equipos de ATP.";
+            else if (!imagenBase) estado.textContent = `Lista lista (${equipos.length} equipos). Sube o pega la foto.`;
+            else if (!equipos.length) estado.textContent = "Foto cargada. Usa '2. Pegar Tabla Web ATP' para cargar los equipos.";
+            else {
+              const act = equipos[indiceSeleccionado], lado = ladoManual || act.lado;
+              estado.textContent = `[${act.operador}] ${act.etiqueta} (${lado === 'IZQ' ? 'Izquierda' : 'Derecha'}) — Haz clic sobre la antena.`;
+            }
+          }
+
+          function redibujar(paraExportar = false) {
+            if (!imagenBase) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const brillo = document.getElementById('rangoBrillo').value;
+            const contraste = document.getElementById('rangoContraste').value;
+            ctx.filter = `brightness(${brillo}%) contrast(${contraste}%)`;
+            ctx.drawImage(imagenBase, 0, 0);
+            ctx.filter = 'none';
+
+            const escala = Math.max(1, canvas.width / 1000);
+            const tamFuente = parseInt(document.getElementById('rangoTam').value) * escala;
+
+            etiquetas.forEach((item, idx) => {
+              const esHover = !paraExportar && (idx === hoverIdx || idx === arrastrandoIdx);
+              ctx.strokeStyle = esHover ? '#00c853' : '#ff0000';
+              ctx.fillStyle = esHover ? '#00c853' : '#ff0000';
+              ctx.lineWidth = (esHover ? 3.5 : 2.5) * escala;
+
+              ctx.beginPath(); ctx.moveTo(item.tx, item.ty); ctx.lineTo(item.px, item.py); ctx.stroke();
+
+              const ang = Math.atan2(item.py - item.ty, item.px - item.tx), tam = 12 * escala;
+              ctx.beginPath(); ctx.moveTo(item.px, item.py);
+              ctx.lineTo(item.px - tam * Math.cos(ang - Math.PI / 6), item.py - tam * Math.sin(ang - Math.PI / 6));
+              ctx.lineTo(item.px - tam * Math.cos(ang + Math.PI / 6), item.py - tam * Math.sin(ang + Math.PI / 6));
+              ctx.closePath(); ctx.fill();
+
+              if (esHover) {
+                const gx = (hoverPieza === 'punta' || piezaArrastrada === 'punta') ? item.px : item.tx;
+                const gy = (hoverPieza === 'punta' || piezaArrastrada === 'punta') ? item.py : item.ty;
+                ctx.beginPath(); ctx.arc(gx, gy, 10 * escala, 0, Math.PI * 2); ctx.stroke();
+              }
+
+              ctx.font = `bold ${Math.round(tamFuente)}px Arial`;
+              const esIzq = item.tx < item.px;
+              ctx.textAlign = esIzq ? 'right' : 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(item.etiqueta, item.tx + (esIzq ? -6 : 6) * escala, item.ty);
+            });
+
+            if (!paraExportar && modoRecorte && cajaRecorte) {
+              const rx = Math.min(cajaRecorte.x1, cajaRecorte.x2), ry = Math.min(cajaRecorte.y1, cajaRecorte.y2);
+              const rw = Math.abs(cajaRecorte.x2 - cajaRecorte.x1), rh = Math.abs(cajaRecorte.y2 - cajaRecorte.y1);
+
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+              ctx.fillRect(0, 0, canvas.width, ry);
+              ctx.fillRect(0, ry + rh, canvas.width, canvas.height - (ry + rh));
+              ctx.fillRect(0, ry, rx, rh);
+              ctx.fillRect(rx + rw, ry, canvas.width - (rx + rw), rh);
+
+              ctx.strokeStyle = '#00e676'; ctx.lineWidth = 3 * escala;
+              ctx.strokeRect(rx, ry, rw, rh);
+
+              const esquinas = [
+                { x: cajaRecorte.x1, y: cajaRecorte.y1 }, { x: cajaRecorte.x2, y: cajaRecorte.y1 },
+                { x: cajaRecorte.x1, y: cajaRecorte.y2 }, { x: cajaRecorte.x2, y: cajaRecorte.y2 }
+              ];
+              esquinas.forEach(p => {
+                ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#00c853'; ctx.lineWidth = 3 * escala;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 12 * escala, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              });
+            }
+          }
+          function obtenerCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            return { x: (e.clientX - rect.left) * (canvas.width / rect.width), y: (e.clientY - rect.top) * (canvas.height / rect.height) };
+          }
+
+          visor.addEventListener('mousedown', e => {
+            if (!imagenBase || e.button !== 0) return;
+            seMovioElMouse = false;
+            const { x, y } = obtenerCoords(e);
+            const radio = 35 * Math.max(1, canvas.width / 1000);
+
+            if (modoRecorte && cajaRecorte) {
+              if (Math.hypot(x - cajaRecorte.x1, y - cajaRecorte.y1) < radio) { esquinaRecorteActiva = 'TL'; return; }
+              if (Math.hypot(x - cajaRecorte.x2, y - cajaRecorte.y1) < radio) { esquinaRecorteActiva = 'TR'; return; }
+              if (Math.hypot(x - cajaRecorte.x1, y - cajaRecorte.y2) < radio) { esquinaRecorteActiva = 'BL'; return; }
+              if (Math.hypot(x - cajaRecorte.x2, y - cajaRecorte.y2) < radio) { esquinaRecorteActiva = 'BR'; return; }
+            }
+            if (!modoRecorte) {
+              for (let i = etiquetas.length - 1; i >= 0; i--) {
+                if (Math.hypot(x - etiquetas[i].px, y - etiquetas[i].py) < radio) { arrastrandoIdx = i; piezaArrastrada = 'punta'; return; }
+                if (Math.hypot(x - etiquetas[i].tx, y - etiquetas[i].ty) < radio) { arrastrandoIdx = i; piezaArrastrada = 'texto'; return; }
+              }
+            }
+            paneando = true; inicioPan = { x: e.clientX - panX, y: e.clientY - panY }; visor.style.cursor = 'grabbing';
+          });
+
+          canvas.addEventListener('dblclick', e => { if (imagenBase && !modoRecorte) borrarEnPosicion(obtenerCoords(e)); });
+
+          function borrarEnPosicion({ x, y }) {
+            const radio = 30 * Math.max(1, canvas.width / 1000);
+            for (let i = etiquetas.length - 1; i >= 0; i--) {
+              if (Math.hypot(x - etiquetas[i].px, y - etiquetas[i].py) < radio || Math.hypot(x - etiquetas[i].tx, y - etiquetas[i].ty) < radio) {
+                etiquetas.splice(i, 1); hoverIdx = -1; renderizarListaLateral(); redibujar(); actualizarEstado(); guardarSesionLocal(); return;
+              }
+            }
+          }
+
+          window.addEventListener('mousemove', e => {
+            if (!imagenBase || !tabActiva()) return;
+            if (modoRecorte && esquinaRecorteActiva) {
+              const { x, y } = obtenerCoords(e);
+              const cx = Math.min(Math.max(0, x), canvas.width), cy = Math.min(Math.max(0, y), canvas.height);
+              if (esquinaRecorteActiva === 'TL') { cajaRecorte.x1 = cx; cajaRecorte.y1 = cy; }
+              if (esquinaRecorteActiva === 'TR') { cajaRecorte.x2 = cx; cajaRecorte.y1 = cy; }
+              if (esquinaRecorteActiva === 'BL') { cajaRecorte.x1 = cx; cajaRecorte.y2 = cy; }
+              if (esquinaRecorteActiva === 'BR') { cajaRecorte.x2 = cx; cajaRecorte.y2 = cy; }
+              redibujar(); return;
+            }
+            if (paneando) {
+              if (Math.abs(e.clientX - inicioPan.x - panX) > 4 || Math.abs(e.clientY - inicioPan.y - panY) > 4) seMovioElMouse = true;
+              panX = e.clientX - inicioPan.x; panY = e.clientY - inicioPan.y; aplicarTransformacion(); return;
+            }
+            mouseActual = obtenerCoords(e);
+            const { x, y } = mouseActual, radio = 30 * Math.max(1, canvas.width / 1000);
+
+            if (arrastrandoIdx !== -1) {
+              seMovioElMouse = true;
+              if (piezaArrastrada === 'punta') { etiquetas[arrastrandoIdx].px = x; etiquetas[arrastrandoIdx].py = y; }
+              else if (piezaArrastrada === 'texto') { etiquetas[arrastrandoIdx].tx = x; etiquetas[arrastrandoIdx].ty = y; }
+              redibujar();
+            } else if (!modoRecorte) {
+              let nuevoHover = -1, nuevaPieza = null;
+              for (let i = etiquetas.length - 1; i >= 0; i--) {
+                if (Math.hypot(x - etiquetas[i].px, y - etiquetas[i].py) < radio) { nuevoHover = i; nuevaPieza = 'punta'; break; }
+                if (Math.hypot(x - etiquetas[i].tx, y - etiquetas[i].ty) < radio) { nuevoHover = i; nuevaPieza = 'texto'; break; }
+              }
+              if (nuevoHover !== hoverIdx || nuevaPieza !== hoverPieza) { hoverIdx = nuevoHover; hoverPieza = nuevaPieza; redibujar(); }
+            }
+          });
+
+          window.addEventListener('mouseup', () => {
+            esquinaRecorteActiva = null;
+            if (arrastrandoIdx !== -1) guardarSesionLocal();
+            arrastrandoIdx = -1; piezaArrastrada = null; paneando = false; visor.style.cursor = 'default';
+          });
+
+          canvas.addEventListener('click', e => {
+            if (!imagenBase || seMovioElMouse || modoRecorte) return;
+            const { x, y } = obtenerCoords(e);
+
+            if (modoAutoAltura === 1) { puntoCima = { x, y }; modoAutoAltura = 2; actualizarEstado(); return; }
+            if (modoAutoAltura === 2) {
+              const hMax = Math.max(...equipos.map(eq => eq.altura)), hMin = Math.min(...equipos.map(eq => eq.altura));
+              const rangoH = (hMax - hMin) || 1, escala = Math.max(1, canvas.width / 1000), sepMinima = 32 * escala;
+              let ultimoY_IZQ = -999, ultimoY_DER = -999;
+
+              etiquetas = equipos.map(eq => {
+                const ratio = Math.min(1, Math.max(0, (hMax - eq.altura) / rangoH));
+                const py = puntoCima.y + ratio * (y - puntoCima.y);
+                const lado = eq.lado, bordeTorre = (lado === 'IZQ' ? -45 : 45) * escala;
+                const px = puntoCima.x + ratio * (x - puntoCima.x) + bordeTorre;
+                let ty = py;
+                if (lado === 'DER') { if (ty - ultimoY_DER < sepMinima) ty = ultimoY_DER + sepMinima; ultimoY_DER = ty; }
+                else { if (ty - ultimoY_IZQ < sepMinima) ty = ultimoY_IZQ + sepMinima; ultimoY_IZQ = ty; }
+                const dist = 210 * escala;
+                return { px, py, tx: px + (lado === 'IZQ' ? -dist : dist), ty, etiqueta: eq.etiqueta };
+              });
+              modoAutoAltura = 0; renderizarListaLateral(); redibujar(); actualizarEstado(); guardarSesionLocal(); return;
+            }
+
+            if (!equipos.length) return;
+            const act = equipos[indiceSeleccionado], lado = ladoManual || act.lado;
+            const escala = Math.max(1, canvas.width / 1000), largoX = 160 * escala;
+            etiquetas = etiquetas.filter(et => et.etiqueta !== act.etiqueta);
+            etiquetas.push({ px: x, py: y, tx: x + (lado === 'IZQ' ? -largoX : largoX), ty: y, etiqueta: act.etiqueta });
+            ladoManual = null; avanzarSiguientePendiente(); renderizarListaLateral(); redibujar(); actualizarEstado(); guardarSesionLocal();
+          });
+
+          canvas.addEventListener('contextmenu', e => {
+            e.preventDefault();
+            if (!imagenBase || modoRecorte) return;
+            const { x, y } = obtenerCoords(e), radio = 30 * Math.max(1, canvas.width / 1000);
+            for (let i = etiquetas.length - 1; i >= 0; i--) {
+              if (Math.hypot(x - etiquetas[i].tx, y - etiquetas[i].ty) < radio || Math.hypot(x - etiquetas[i].px, y - etiquetas[i].py) < radio) {
+                const nuevo = prompt("Editar texto de la etiqueta:", etiquetas[i].etiqueta);
+                if (nuevo && nuevo.trim()) { etiquetas[i].etiqueta = nuevo.trim(); renderizarListaLateral(); redibujar(); guardarSesionLocal(); }
+                return;
+              }
+            }
+            invertirLado();
+          });
+
+          function invertirLado() {
+            if (!equipos.length) return;
+            ladoManual = (ladoManual || equipos[indiceSeleccionado].lado) === 'DER' ? 'IZQ' : 'DER';
+            actualizarEstado();
+          }
+
+          function descargarImagen() {
+            if (!imagenBase) return;
+            redibujar(true);
+            const sitio = (inputNombreTorre.value.trim() || (inputSitioGlobal && inputSitioGlobal.value.trim()) || 'ESTACION_ATP').replace(/[\\/:*?"<>|]/g, '').trim();
+            const a = document.createElement('a');
+            a.download = `DIAGRAMA EQUIPOS EN TORRE ${sitio}.jpg`;
+            a.href = canvas.toDataURL('image/jpeg', 0.95);
+            a.click();
+            redibujar(false);
+          }
+
+          window.descargarDiagramaEquiposNuevo = descargarImagen;
+
+          window.addEventListener('keydown', e => {
+            if (!tabActiva()) return;
+            if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+            if (modoRecorte && e.key === 'Enter') { e.preventDefault(); confirmarRecorteEsquinas(); }
+            else if (e.ctrlKey && e.key.toLowerCase() === 'z') { e.preventDefault(); etiquetas.pop(); renderizarListaLateral(); redibujar(); actualizarEstado(); guardarSesionLocal(); }
+            else if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); descargarImagen(); }
+            else if (e.code === 'Space') { e.preventDefault(); invertirLado(); }
+            else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); borrarEnPosicion(mouseActual); }
+          });
+
+          document.getElementById('btnAutoAltura').addEventListener('click', () => { if (imagenBase && equipos.length) { modoAutoAltura = 1; actualizarEstado(); } });
+          document.getElementById('rangoTam').addEventListener('input', e => { document.getElementById('lblTam').textContent = e.target.value; redibujar(); });
+          document.getElementById('rangoBrillo').addEventListener('input', e => { document.getElementById('lblBrillo').textContent = e.target.value; redibujar(); });
+          document.getElementById('rangoContraste').addEventListener('input', e => { document.getElementById('lblContraste').textContent = e.target.value; redibujar(); });
+          document.getElementById('btnLado').addEventListener('click', invertirLado);
+          document.getElementById('btnResetZoom').addEventListener('click', resetearVista);
+          document.getElementById('btnDeshacer').addEventListener('click', () => { etiquetas.pop(); renderizarListaLateral(); redibujar(); actualizarEstado(); guardarSesionLocal(); });
+          document.getElementById('btnReiniciar').addEventListener('click', () => { etiquetas = []; indiceSeleccionado = 0; renderizarListaLateral(); redibujar(); actualizarEstado(); guardarSesionLocal(); });
+          document.getElementById('btnGuardar').addEventListener('click', descargarImagen);
+
+          cargarSesionLocal();
+        })();
+      </script>
+    </section>
+
+    <!-- PESTAÑA 5: DIAGRAMA RUTA AL SITIO -->
+    <section id="tabRuta" class="tab-panel" role="tabpanel" hidden>
+      <div class="grid-form">
+        <div class="field">
+          <label for="rutaOrigen">1. Custodio de Llaves (Inicio - Coordenadas o Dirección)</label>
+          <input type="text" id="rutaOrigen" placeholder="Ej. 12°06'54.9&quot;S 77°01'05.5&quot;W o Av. Sáenz Peña, Callao" />
+        </div>
+        <div class="field">
+          <label for="rutaDestino">2. Estación / Torre (Destino - Sincronizado con Pestaña 2)</label>
+          <input type="text" id="rutaDestino" placeholder="Se sincroniza automáticamente desde Coordenada A" />
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom: 12px;">
+        <label for="rutaDetalleTexto">3. Detalle de la Ruta (Generado automáticamente - editable para el cuadro rojo)</label>
+        <textarea id="rutaDetalleTexto" rows="5" placeholder="SACAR LLAVES EN..."></textarea>
+      </div>
+
+      <div id="avisoRuta" class="notice" hidden></div>
+
+      <div class="actions">
+        <button type="button" id="btnCalcularRuta" class="btn-action btn-secondary">Trazar Ruta y Generar Texto</button>
+        <button type="button" id="btnAbrirGoogleMaps" class="btn-action btn-ghost">Abrir en Google Maps</button>
+        <button type="button" id="btnRedibujarRuta" class="btn-action btn-ghost">Actualizar Imagen</button>
+        <button type="button" id="btnDescargarRuta" class="btn-action btn-primary">Descargar PNG Ruta</button>
+      </div>
+
+      <p class="drag-tip">
+        <strong>Ajuste táctil:</strong> Arrastra el <strong>cuadro rojo</strong> o la <strong>punta hacia el custodio</strong> directamente sobre la vista previa final antes de descargar.
+      </p>
+
+      <div class="ruta-editor-grid">
+        <div class="ruta-map-box">
+          <div class="ruta-box-label">1. Mapa Interactivo (Puedes hacer zoom o encuadrar la ruta)</div>
+          <div id="mapaRutaLeaflet" style="width: 100%; height: 390px; border-radius: 8px;"></div>
+        </div>
+        <div class="ruta-preview-box">
+          <div class="ruta-box-label">2. Vista Previa Final con Cuadro Rojo (Descargable)</div>
+          <div class="canvas-wrap">
+            <canvas id="canvasRutaFinal" width="1000" height="580"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- PESTAÑA 6: PANORÁMICO 360° -->
+    <section id="tabPanoramico360" class="tab-panel" role="tabpanel" hidden>
+      <style>
+        #tabPanoramico360 {
+          --bg: #121212; --card: #1e1e1e; --border: #333; --primary: #2b78e4; --text: #e0e0e0;
+          background: var(--bg);
+          color: var(--text);
+          padding: 16px;
+          border-radius: 10px;
+        }
+        #tabPanoramico360 .pano-wrap { max-width: 1200px; margin: 0 auto; }
+        #tabPanoramico360 .card {
+          background: var(--card); border: 1px solid var(--border);
+          border-radius: 8px; padding: 18px; margin-bottom: 18px;
+        }
+        #tabPanoramico360 h2 { margin-top: 0; font-size: 1.15rem; color: #fff; }
+        #tabPanoramico360 .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+        #tabPanoramico360 label { font-size: 0.88rem; display: flex; align-items: center; gap: 6px; color: #e0e0e0; }
+        #tabPanoramico360 input[type="number"],
+        #tabPanoramico360 input[type="text"],
+        #tabPanoramico360 select {
+          background: #2a2a2a; border: 1px solid #444; color: #fff;
+          padding: 6px 10px; border-radius: 4px;
+        }
+        #tabPanoramico360 input[type="file"] { color: #e0e0e0; }
+        #tabPanoramico360 input[type="number"] { width: 65px; }
+        #tabPanoramico360 input[type="text"] { width: 170px; }
+        #tabPanoramico360 button {
+          background: var(--primary); color: #fff; border: none;
+          padding: 10px 18px; border-radius: 5px; cursor: pointer; font-weight: bold;
+        }
+        #tabPanoramico360 button:disabled { opacity: 0.5; cursor: not-allowed; }
+        #tabPanoramico360 button.btn-download { background: #388e3c; margin-top: 10px; }
+        #tabPanoramico360 .status { margin-top: 12px; font-size: 0.9rem; color: #4caf50; font-weight: bold; }
+        #tabPanoramico360 .status.error { color: #f44336; }
+        #tabPanoramico360 .status.loading { color: #ffb300; }
+        #tabPanoramico360 canvas {
+          width: 100%; height: auto; border-radius: 4px;
+          border: 1px solid #444; display: block; background: #000;
+        }
+        #tabPanoramico360 #viewerCanvas { height: 450px; cursor: grab; }
+        #tabPanoramico360 #viewerCanvas:active { cursor: grabbing; }
+        #tabPanoramico360 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { #tabPanoramico360 .grid-2 { grid-template-columns: 1fr; } }
+      </style>
+
+      <div class="pano-wrap">
+        <div class="card">
+          <h2>1. Cargar Fotos y Configurar Unión Inteligente</h2>
+          <div class="controls">
+            <input type="file" id="fileInput" multiple accept="image/jpeg, image/png, image/webp">
+            <label>Nombre del Sitio: <input type="text" id="siteName" placeholder="Ej. TORRE_NORTE_01"></label>
+            <label title="Rango mínimo de solapamiento esperado entre tomas">Solapamiento Mín (%): <input type="number" id="minOverlapPct" value="30" min="15" max="60"></label>
+            <label>Quitar Marca Agua (%): <input type="number" id="cropWatermark" value="8" min="0" max="30"></label>
+            <label>Ubicación Marca:
+              <select id="watermarkPos">
+                <option value="bottom" selected>Abajo (Inferior)</option>
+                <option value="top">Arriba (Superior)</option>
+                <option value="both">Arriba y Abajo</option>
+              </select>
+            </label>
+            <label>Altura Salida (px):
+              <select id="targetHeight">
+                <option value="800">800 px (Rápido)</option>
+                <option value="1080" selected>1080 px (HD)</option>
+                <option value="1440">1440 px (Alta)</option>
+              </select>
+            </label>
+            <label>Azimut Inicial (°): <input type="number" id="startAzimuth" value="0" min="0" max="359"></label>
+            <label>Regla Telecom: <input type="checkbox" id="drawOverlay" checked></label>
+            <label>Formato:
+              <select id="exportFormat">
+                <option value="image/jpeg">JPEG</option>
+                <option value="image/webp">WebP (Ligero)</option>
+              </select>
+            </label>
+            <label>Calidad (%): <input type="number" id="quality" value="92" min="50" max="100"></label>
+            <button type="button" id="btnProcess">Generar Panorámica 360°</button>
+          </div>
+          <div id="statusMsg" class="status">Listo al instante. Selecciona tus fotos secuenciales.</div>
+        </div>
+
+        <div class="card">
+          <h2>2. Visor Interactivo 360° (Arrastra con el mouse | Rueda: Zoom)</h2>
+          <canvas id="viewerCanvas"></canvas>
+        </div>
+
+        <div class="card">
+          <h2>3. Foto Completa (0° - 360°)</h2>
+          <canvas id="canvasFull"></canvas>
+          <button type="button" class="btn-download" data-dl-canvas="canvasFull" data-dl-prefix="0-360">Descargar Foto Completa (0-360)</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>4. Primera Mitad (0° - 180°)</h2>
+            <canvas id="canvasHalf1"></canvas>
+            <button type="button" class="btn-download" data-dl-canvas="canvasHalf1" data-dl-prefix="0-180">Descargar Primera Mitad (0-180)</button>
+          </div>
+          <div class="card">
+            <h2>5. Segunda Mitad (180° - 360°)</h2>
+            <canvas id="canvasHalf2"></canvas>
+            <button type="button" class="btn-download" data-dl-canvas="canvasHalf2" data-dl-prefix="180-360">Descargar Segunda Mitad (180-360)</button>
+          </div>
+        </div>
+      </div>
+      <script>
+        (function() {
+          const seccionPano = document.getElementById('tabPanoramico360');
+          const inputSitioGlobal = document.getElementById('sitio');
+          const inputSiteName = document.getElementById('siteName');
+
+          let panoImage = null;
+          let yaw = 0, pitch = 0, fov = 85;
+          let isDragging = false, lastX = 0, lastY = 0;
+
+          if (inputSitioGlobal && inputSiteName) {
+            if (!inputSiteName.value.trim() && inputSitioGlobal.value.trim()) {
+              inputSiteName.value = inputSitioGlobal.value.trim();
+            }
+            inputSitioGlobal.addEventListener('input', () => {
+              inputSiteName.value = inputSitioGlobal.value;
+            });
+            inputSiteName.addEventListener('input', () => {
+              inputSitioGlobal.value = inputSiteName.value;
+            });
+          }
+
+          function setStatus(msg, type = "status") {
+            const el = document.getElementById('statusMsg');
+            el.className = "status " + type;
+            el.textContent = msg;
+          }
+
+          document.getElementById('fileInput').addEventListener('change', function(e) {
+            if (e.target.files.length) {
+              setStatus(`${e.target.files.length} archivos listos. Presiona "Generar Panorámica 360°".`, "status");
+            }
+          });
+
+          function loadImageClean(file, targetH, cropPct, cropPos) {
+            return new Promise((resolve, reject) => {
+              const url = URL.createObjectURL(file);
+              const img = new Image();
+              img.onload = () => {
+                const cropRatio = Math.min(0.4, Math.max(0, cropPct / 100));
+                let sy = 0, sHeight = img.height;
+                if (cropRatio > 0) {
+                  const cutPx = Math.round(img.height * cropRatio);
+                  if (cropPos === "bottom") sHeight = img.height - cutPx;
+                  else if (cropPos === "top") { sy = cutPx; sHeight = img.height - cutPx; }
+                  else if (cropPos === "both") { sy = cutPx; sHeight = img.height - (cutPx * 2); }
+                }
+                const scale = targetH / sHeight;
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = targetH;
+                canvas.getContext('2d').drawImage(img, 0, sy, img.width, sHeight, 0, 0, canvas.width, canvas.height);
+                URL.revokeObjectURL(url);
+                resolve(canvas);
+              };
+              img.onerror = reject;
+              img.src = url;
+            });
+          }
+
+          function getEdgeMap(canvas, sw, sh) {
+            const tmp = document.createElement('canvas');
+            tmp.width = sw; tmp.height = sh;
+            tmp.getContext('2d').drawImage(canvas, 0, 0, sw, sh);
+            const data = tmp.getContext('2d').getImageData(0, 0, sw, sh).data;
+            const gray = new Float32Array(sw * sh);
+            for (let i = 0; i < sw * sh; i++) {
+              const idx = i * 4;
+              gray[i] = data[idx] * 0.3 + data[idx+1] * 0.59 + data[idx+2] * 0.11;
+            }
+            const edges = new Float32Array(sw * sh);
+            for (let y = 1; y < sh - 1; y++) {
+              for (let x = 1; x < sw - 1; x++) {
+                const i = y * sw + x;
+                const gx = Math.abs(gray[i + 1] - gray[i - 1]);
+                const gy = Math.abs(gray[i + sw] - gray[i - sw]);
+                edges[i] = gx + gy;
+              }
+            }
+            return edges;
+          }
+
+          function findBestAlignment(canvasA, canvasB, minOvPct) {
+            const scale = 0.22;
+            const swA = Math.floor(canvasA.width * scale), sh = Math.floor(canvasA.height * scale);
+            const swB = Math.floor(canvasB.width * scale);
+
+            const edgeA = getEdgeMap(canvasA, swA, sh);
+            const edgeB = getEdgeMap(canvasB, swB, sh);
+
+            const minOverlap = Math.floor(Math.min(swA, swB) * (minOvPct / 100));
+            const maxOverlap = Math.floor(Math.min(swA, swB) * 0.68);
+            const maxDy = Math.floor(sh * 0.08);
+
+            let bestOverlap = Math.floor(Math.min(swA, swB) * 0.35);
+            let bestDy = 0;
+            let minScore = Infinity;
+
+            const yZoneStart = Math.floor(sh * 0.35);
+            const yZoneEnd = Math.floor(sh * 0.92);
+
+            for (let ov = minOverlap; ov <= maxOverlap; ov += 2) {
+              for (let dy = -maxDy; dy <= maxDy; dy += 2) {
+                let diff = 0, count = 0;
+                const yStart = Math.max(yZoneStart, yZoneStart + dy);
+                const yEnd = Math.min(yZoneEnd, yZoneEnd + dy);
+
+                for (let y = yStart; y < yEnd; y += 2) {
+                  const rowA = y * swA;
+                  const rowB = (y - dy) * swB;
+                  for (let x = 2; x < ov - 2; x += 2) {
+                    const valA = edgeA[rowA + (swA - ov + x)];
+                    const valB = edgeB[rowB + x];
+                    diff += Math.abs(valA - valB);
+                    count++;
+                  }
+                }
+                const score = diff / (count || 1);
+                if (score < minScore) {
+                  minScore = score;
+                  bestOverlap = ov;
+                  bestDy = dy;
+                }
+              }
+            }
+
+            return {
+              overlapPx: Math.round(bestOverlap / scale),
+              dyPx: Math.round(bestDy / scale)
+            };
+          }
+          document.getElementById('btnProcess').addEventListener('click', async () => {
+            const files = Array.from(document.getElementById('fileInput').files);
+            if (files.length < 2) return alert("Selecciona al menos 2 imágenes.");
+
+            files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
+            const btn = document.getElementById('btnProcess');
+            btn.disabled = true;
+            setStatus("Procesando tomas y alineando estructuras del terreno...", "loading");
+            await new Promise(r => setTimeout(r, 30));
+
+            try {
+              const targetH = parseInt(document.getElementById('targetHeight').value);
+              const cropPct = parseFloat(document.getElementById('cropWatermark').value) || 0;
+              const cropPos = document.getElementById('watermarkPos').value;
+              const minOvPct = parseInt(document.getElementById('minOverlapPct').value) || 30;
+
+              const canvases = [];
+              for (let i = 0; i < files.length; i++) {
+                canvases.push(await loadImageClean(files[i], targetH, cropPct, cropPos));
+              }
+
+              const alignments = [];
+              let totalWidth = canvases[0].width;
+              for (let i = 0; i < canvases.length - 1; i++) {
+                const align = findBestAlignment(canvases[i], canvases[i+1], minOvPct);
+                alignments.push(align);
+                totalWidth += (canvases[i+1].width - align.overlapPx);
+              }
+
+              const master = document.createElement('canvas');
+              master.width = totalWidth;
+              master.height = targetH;
+              const mCtx = master.getContext('2d');
+
+              mCtx.drawImage(canvases[0], 0, 0);
+              let currentX = canvases[0].width;
+              let currentY = 0;
+
+              for (let i = 0; i < alignments.length; i++) {
+                const nextCanvas = canvases[i+1];
+                const { overlapPx, dyPx } = alignments[i];
+                const drawX = currentX - overlapPx;
+                currentY = Math.max(-35, Math.min(35, currentY + dyPx));
+
+                if (nextCanvas.width > overlapPx) {
+                  mCtx.drawImage(
+                    nextCanvas,
+                    overlapPx, 0, nextCanvas.width - overlapPx, targetH,
+                    currentX, currentY, nextCanvas.width - overlapPx, targetH
+                  );
+                }
+
+                const steps = Math.min(overlapPx, 80);
+                const sliceW = overlapPx / steps;
+                for (let s = 0; s < steps; s++) {
+                  mCtx.save();
+                  mCtx.globalAlpha = (s + 1) / steps;
+                  const sx = s * sliceW;
+                  mCtx.drawImage(
+                    nextCanvas,
+                    sx, 0, sliceW + 1, targetH,
+                    drawX + sx, currentY, sliceW + 1, targetH
+                  );
+                  mCtx.restore();
+                }
+                currentX = drawX + nextCanvas.width;
+              }
+
+              renderOutputs(master);
+              setStatus(`¡Listo! ${files.length} fotos unidas por detección de bordes.`, "status");
+            } catch (err) {
+              console.error(err);
+              setStatus("Error al procesar las imágenes.", "error");
+            }
+            btn.disabled = false;
+          });
+
+          function drawTelecomOverlay(ctx, width, height, startDeg, spanDeg) {
+            const barHeight = Math.max(36, Math.round(height * 0.05));
+            ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+            ctx.fillRect(0, 0, width, barHeight);
+            ctx.strokeStyle = "#00e5ff"; ctx.fillStyle = "#ffffff";
+            ctx.font = `bold ${Math.round(barHeight * 0.42)}px monospace`;
+            ctx.textAlign = "center";
+
+            for (let d = 0; d <= spanDeg; d += 5) {
+              const x = (d / spanDeg) * width;
+              const az = (startDeg + d) % 360;
+              const isMajor = d % 15 === 0;
+              ctx.beginPath();
+              ctx.moveTo(x, barHeight);
+              ctx.lineTo(x, isMajor ? barHeight * 0.55 : barHeight * 0.78);
+              ctx.lineWidth = isMajor ? 2 : 1;
+              ctx.stroke();
+
+              if (isMajor && d < spanDeg) {
+                let label = az === 0 ? "0° N" : az === 90 ? "90° E" : az === 180 ? "180° S" : az === 270 ? "270° O" : `${az}°`;
+                ctx.fillText(label, x, barHeight * 0.45);
+              }
+            }
+
+            const rawSite = inputSiteName.value.trim();
+            if (rawSite) {
+              const footerH = Math.max(28, Math.round(height * 0.035));
+              ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+              ctx.fillRect(0, height - footerH, width, footerH);
+              ctx.fillStyle = "#4caf50"; ctx.textAlign = "left";
+              ctx.font = `bold ${Math.round(footerH * 0.55)}px monospace`;
+              ctx.fillText(`  SITIO: ${rawSite} | Azimut Base: ${startDeg}°`, 10, height - footerH * 0.28);
+            }
+          }
+
+          function renderOutputs(sourceCanvas) {
+            const w = sourceCanvas.width, h = sourceCanvas.height;
+            const startAz = parseInt(document.getElementById('startAzimuth').value) || 0;
+            const useOverlay = document.getElementById('drawOverlay').checked;
+
+            const cFull = document.getElementById('canvasFull');
+            cFull.width = w; cFull.height = h;
+            const ctxFull = cFull.getContext('2d');
+            ctxFull.drawImage(sourceCanvas, 0, 0);
+            if (useOverlay) drawTelecomOverlay(ctxFull, w, h, startAz, 360);
+
+            const halfW = Math.floor(w / 2);
+            const cH1 = document.getElementById('canvasHalf1');
+            cH1.width = halfW; cH1.height = h;
+            const ctxH1 = cH1.getContext('2d');
+            ctxH1.drawImage(sourceCanvas, 0, 0, halfW, h, 0, 0, halfW, h);
+            if (useOverlay) drawTelecomOverlay(ctxH1, halfW, h, startAz, 180);
+
+            const cH2 = document.getElementById('canvasHalf2');
+            cH2.width = halfW; cH2.height = h;
+            const ctxH2 = cH2.getContext('2d');
+            ctxH2.drawImage(sourceCanvas, halfW, 0, halfW, h, 0, 0, halfW, h);
+            if (useOverlay) drawTelecomOverlay(ctxH2, halfW, h, (startAz + 180) % 360, 180);
+
+            panoImage = cFull;
+            initViewer360();
+          }
+
+          function downloadCanvas(canvasId, rangePrefix) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas.width) return alert("Primero genera la panorámica.");
+            const format = document.getElementById('exportFormat').value;
+            const quality = (parseInt(document.getElementById('quality').value) || 90) / 100;
+            const ext = format === "image/webp" ? "webp" : "jpg";
+            const rawSite = inputSiteName.value.trim();
+            const cleanSite = rawSite ? rawSite.replace(/[\\/:*?"<>|]/g, "") : "Sitio";
+
+            const link = document.createElement('a');
+            link.download = `${rangePrefix} ${cleanSite}.${ext}`;
+            link.href = canvas.toDataURL(format, quality);
+            link.click();
+          }
+
+          seccionPano.querySelectorAll('button[data-dl-canvas]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              downloadCanvas(btn.dataset.dlCanvas, btn.dataset.dlPrefix);
+            });
+          });
+
+          window.descargarPanoramicos360 = function() {
+            if (!panoImage) return;
+            downloadCanvas('canvasFull', '0-360');
+            downloadCanvas('canvasHalf1', '0-180');
+            downloadCanvas('canvasHalf2', '180-360');
+          };
+
+          const vCanvas = document.getElementById('viewerCanvas');
+          const vCtx = vCanvas.getContext('2d');
+
+          function initViewer360() {
+            if (!vCanvas.clientWidth) return;
+            vCanvas.width = vCanvas.clientWidth;
+            vCanvas.height = vCanvas.clientHeight;
+            renderViewer();
+          }
+
+          new MutationObserver(() => {
+            if (!seccionPano.hidden && panoImage) setTimeout(initViewer360, 30);
+          }).observe(seccionPano, { attributes: true, attributeFilter: ['hidden'] });
+
+          function renderViewer() {
+            if (!panoImage) return;
+            const vw = vCanvas.width, vh = vCanvas.height, pw = panoImage.width, ph = panoImage.height;
+            const cropW = (fov / 360) * pw;
+            const cropH = Math.min(ph, cropW * (vh / vw));
+            let sx = (((yaw % 360) + 360) % 360) / 360 * pw;
+            let sy = Math.max(0, Math.min(ph - cropH, (ph - cropH) / 2 + (pitch / 90) * (ph / 2)));
+
+            vCtx.clearRect(0, 0, vw, vh);
+            if (sx + cropW <= pw) {
+              vCtx.drawImage(panoImage, sx, sy, cropW, cropH, 0, 0, vw, vh);
+            } else {
+              const part1W = pw - sx, part2W = cropW - part1W, dest1W = (part1W / cropW) * vw;
+              vCtx.drawImage(panoImage, sx, sy, part1W, cropH, 0, 0, dest1W, vh);
+              vCtx.drawImage(panoImage, 0, sy, part2W, cropH, dest1W, 0, vw - dest1W, vh);
+            }
+          }
+
+          vCanvas.addEventListener('mousedown', e => { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
+          window.addEventListener('mouseup', () => isDragging = false);
+          window.addEventListener('mousemove', e => {
+            if (!isDragging || !panoImage || seccionPano.hidden) return;
+            yaw -= (e.clientX - lastX) * 0.25;
+            pitch = Math.max(-45, Math.min(45, pitch - (e.clientY - lastY) * 0.25));
+            lastX = e.clientX; lastY = e.clientY;
+            renderViewer();
+          });
+          vCanvas.addEventListener('wheel', e => {
+            if (!panoImage) return;
+            e.preventDefault();
+            fov = Math.max(30, Math.min(130, fov + e.deltaY * 0.05));
+            renderViewer();
+          }, { passive: false });
+          window.addEventListener('resize', () => { if (panoImage && !seccionPano.hidden) initViewer360(); });
+        })();
+      </script>
+    </section>
+
+    <!-- PESTAÑA 7: DIAGRAMA TABLERO -->
+    <section id="tabDiagramaTablero" class="tab-panel" role="tabpanel" hidden>
+      <link href="https://googleapis.com" rel="stylesheet">
+      <style>
+        #tabDiagramaTablero {
+          --primary: #0f4c81; --bg: #eef2f6; --card: #ffffff; --border: #cbd5e1; --text: #1e293b;
+          font-family: 'Inter', sans-serif;
+          background: var(--bg);
+          color: var(--text);
+          border-radius: 10px;
+          overflow: hidden;
+        }
+        #tabDiagramaTablero * { box-sizing: border-box; }
+        #tabDiagramaTablero header {
+          background: var(--primary); color: #fff; padding: 14px 20px;
+          display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+        }
+        #tabDiagramaTablero header h1 { margin: 0; font-size: 1.15rem; }
+        #tabDiagramaTablero .header-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        #tabDiagramaTablero .btn-header {
+          padding: 11px 16px; border-radius: 8px; border: none; font-weight: 700;
+          font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+          box-shadow: 0 2px 5px rgba(0,0,0,0.18); transition: transform 0.1s;
+        }
+        #tabDiagramaTablero .btn-header:hover { transform: translateY(-1px); }
+        #tabDiagramaTablero .btn-tpl { background: #ffffff; color: #0f4c81; }
+        #tabDiagramaTablero .btn-tpl:hover { background: #e0f2fe; }
+        #tabDiagramaTablero .btn-dl { background: #16a34a; color: #fff; font-size: 0.95rem; padding: 11px 20px; }
+        #tabDiagramaTablero .btn-dl:hover { background: #15803d; }
+        #tabDiagramaTablero .layout { display: grid; grid-template-columns: 430px 1fr; gap: 16px; padding: 16px; max-width: 1650px; margin: 0 auto; }
+        @media (max-width: 1000px) { #tabDiagramaTablero .layout { grid-template-columns: 1fr; } }
+        #tabDiagramaTablero .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+        #tabDiagramaTablero .scroll-box { max-height: calc(100vh - 95px); overflow-y: auto; }
+        #tabDiagramaTablero h2 { margin: 0 0 8px 0; font-size: 0.85rem; color: var(--primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; text-transform: uppercase; }
+        #tabDiagramaTablero .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-bottom: 12px; }
+        #tabDiagramaTablero .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        #tabDiagramaTablero .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+        #tabDiagramaTablero label { display: block; font-size: 0.72rem; font-weight: 600; color: #475569; margin-bottom: 2px; }
+        #tabDiagramaTablero input[type="text"],
+        #tabDiagramaTablero select { width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem; }
+        #tabDiagramaTablero .btn { padding: 8px 12px; border-radius: 6px; border: none; font-weight: 600; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+        #tabDiagramaTablero .btn-blue { background: var(--primary); color: #fff; }
+        #tabDiagramaTablero .btn-gray { background: #e2e8f0; color: #1e293b; }
+        #tabDiagramaTablero .btn-red { background: #fee2e2; color: #b91c1c; padding: 3px 7px; font-size: 0.72rem; }
+        #tabDiagramaTablero .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+        #tabDiagramaTablero .chip { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; padding: 4px 8px; border-radius: 5px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+        #tabDiagramaTablero .chip:hover { background: #bae6fd; }
+        #tabDiagramaTablero .branch { background: #fff; border: 1px solid #cbd5e1; border-left: 4px solid var(--primary); border-radius: 6px; padding: 9px; margin-bottom: 8px; }
+        #tabDiagramaTablero .photo-viewer { margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; background: #0f172a; text-align: center; display: none; }
+        #tabDiagramaTablero .photo-viewer img { max-width: 100%; max-height: 220px; object-fit: contain; transition: transform 0.2s; cursor: zoom-in; }
+        #tabDiagramaTablero .photo-viewer img.zoomed { transform: scale(1.8); cursor: zoom-out; }
+        #tabDiagramaTablero .canvas-area { background: #cbd5e1; border-radius: 8px; padding: 12px; overflow: auto; display: flex; justify-content: center; }
+        #tabDiagramaTablero canvas { background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.15); border-radius: 4px; max-width: 100%; height: auto; }
+      </style>
+
+      <header>
+        <h1>Diagrama Unifilar • Estilo Plumón (Torres Unidas)</h1>
+        <div class="header-actions">
+          <button type="button" class="btn-header btn-tpl" onclick="applyPreset('MED_OP')">📋 Medidor → Tab. Operador Indep.</button>
+          <button type="button" class="btn-header btn-tpl" onclick="applyPreset('CAJA_PASE')">📦 Tab. Principal (Caja de Pase) → Operador</button>
+          <button type="button" class="btn-header btn-tpl" onclick="applyPreset('POSTE_TRAFO')">⚡ Poste Transformador (Sin Medidor)</button>
+          <button type="button" class="btn-header btn-tpl" onclick="applyPreset('2OP')">🏢 Estándar 2 Operadores</button>
+          <button type="button" class="btn-header btn-dl" onclick="downloadPNG()">⬇ DESCARGAR PNG</button>
+        </div>
+      </header>
+      <div class="layout">
+        <div class="card scroll-box">
+          <h2>1. Visor Rápido de Foto (Tablero / Medidor)</h2>
+          <div class="box">
+            <input type="file" id="photoInput" accept="image/*" multiple style="font-size:0.78rem; width:100%;" />
+            <div id="photoTabs" class="chips"></div>
+            <div class="photo-viewer" id="photoViewer">
+              <img id="previewImg" title="Clic para hacer Zoom" onclick="this.classList.toggle('zoomed')" />
+            </div>
+            <label style="margin-top:8px;">Clic rápido para agregar llave térmica vista en la foto:</label>
+            <div class="chips">
+              <button type="button" class="chip" onclick="quickAddItm('3x125A')">+ 3x125A</button>
+              <button type="button" class="chip" onclick="quickAddItm('3x100A')">+ 3x100A</button>
+              <button type="button" class="chip" onclick="quickAddItm('3x63A')">+ 3x63A</button>
+              <button type="button" class="chip" onclick="quickAddItm('2x63A')">+ 2x63A</button>
+              <button type="button" class="chip" onclick="quickAddItm('2x50A')">+ 2x50A</button>
+              <button type="button" class="chip" onclick="quickAddItm('2x40A')">+ 2x40A</button>
+              <button type="button" class="chip" onclick="quickAddItm('2x32A')">+ 2x32A</button>
+              <button type="button" class="chip" onclick="quickAddItm('2x25A')">+ 2x25A</button>
+            </div>
+          </div>
+
+          <h2>2. Fuente / Acometida y Medidor</h2>
+          <div class="box">
+            <div class="g2">
+              <div><label>Nombre del Site</label><input type="text" id="siteName" value="CORA CORA" oninput="draw()"></div>
+              <div><label>Propietario / Operador</label><input type="text" id="owner" value="TU" oninput="draw()"></div>
+            </div>
+            <div style="margin-top:6px;">
+              <label>Tipo de Alimentación Inicial</label>
+              <select id="sourceType" onchange="draw()">
+                <option value="MEDIDOR">Con Medidor Existente</option>
+                <option value="DIRECTA">Medidor no ubicado, conexión directa</option>
+                <option value="POSTE_TRAFO">Poste Transformador (Sin Medidor)</option>
+              </select>
+            </div>
+            <div class="g2" style="margin-top:6px;">
+              <div><label>N° Suministro</label><input type="text" id="serial" value="18211798" oninput="draw()"></div>
+              <div><label>Lectura (kWh)</label><input type="text" id="kwh" value="5321.6 KwH" oninput="draw()"></div>
+            </div>
+          </div>
+
+          <h2>3. Tablero Principal / Caja de Pase</h2>
+          <div class="box">
+            <div class="g2">
+              <div><label>Tablero Principal</label><input type="text" id="mainBoard" value="Tablero PRINCIPAL TU" oninput="draw()"></div>
+              <div><label>Acometida</label>
+                <select id="phases" onchange="draw()">
+                  <option value="3F">Trifásico (3F)</option>
+                  <option value="3F+N">Trifásico + Neutro (3F+N)</option>
+                  <option value="1F">Monofásico (2 Fases)</option>
+                </select>
+              </div>
+            </div>
+            <label style="display:flex; align-items:center; gap:6px; margin:7px 0; cursor:pointer; font-weight:700; color:#0f4c81;">
+              <input type="checkbox" id="isPassBox" onchange="draw()"> Usar Tablero Principal como CAJA DE PASE
+            </label>
+            <div class="g2">
+              <div><label>ITM General</label><input type="text" id="mainItm" value="3x100A" oninput="draw()"></div>
+              <div><label>Nota Puenteo</label><input type="text" id="bridge" placeholder="Ej. Puenteado S con T" oninput="draw()"></div>
+            </div>
+            <label style="margin-top:6px;">Voltajes (Vrs / Vst / Vrt)</label>
+            <div class="g3">
+              <input type="text" id="vrs" value="218V" oninput="draw()">
+              <input type="text" id="vst" value="216V" oninput="draw()">
+              <input type="text" id="vrt" value="219V" oninput="draw()">
+            </div>
+            <label style="margin-top:6px;">Corrientes (Ir / Is / It)</label>
+            <div class="g3">
+              <input type="text" id="ir" value="19.25A" oninput="draw()">
+              <input type="text" id="is" value="18.79A" oninput="draw()">
+              <input type="text" id="it" value="0.0A" oninput="draw()">
+            </div>
+          </div>
+
+          <h2>4. Tableros Operadores / Derivaciones</h2>
+          <div id="branchList"></div>
+          <button type="button" class="btn btn-blue" style="width:100%;" onclick="addBranch()">+ Agregar Derivación Manual</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; gap:12px; align-items:center;">
+              <label style="display:flex; align-items:center; gap:5px; margin:0;"><input type="checkbox" id="gridBg" checked onchange="draw()"> Hoja cuadriculada</label>
+              <label style="display:flex; align-items:center; gap:5px; margin:0;"><input type="checkbox" id="handStyle" checked onchange="draw()"> Pulso a mano (plumón)</label>
+            </div>
+            <button type="button" class="btn btn-gray" onclick="draw()">🔄 Actualizar Trazo</button>
+          </div>
+          <div class="canvas-area">
+            <canvas id="canvas" width="1280" height="700"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <script>
+      (function() {
+        const rootTab7 = document.getElementById('tabDiagramaTablero');
+        const $t7 = (sel) => rootTab7.querySelector(sel);
+        const canvas = $t7('#canvas');
+        const ctx = canvas.getContext('2d');
+        let photos = [];
+        window.branches = [
+          { name: 'Tablero CLARO', itm: '3x50A', eq: 'EQUIPOS CLARO', eqItm: '2x40A', ir: '12.1A', is: '15.0A', it: '11.8A' },
+          { name: 'Tablero ENTEL', itm: '3x63A', eq: 'EQUIPOS ENTEL', eqItm: '2x40A', ir: '24.1A', is: '23.1A', it: '20.2A' }
+        ];
+
+        $t7('#photoInput').addEventListener('change', (e) => {
+          const files = Array.from(e.target.files);
+          if (!files.length) return;
+          photos = [];
+          const tabs = $t7('#photoTabs');
+          tabs.innerHTML = '';
+          files.forEach((f, idx) => {
+            const r = new FileReader();
+            r.onload = (ev) => {
+              photos.push(ev.target.result);
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'chip';
+              btn.textContent = `Foto ${idx + 1}`;
+              btn.onclick = () => showPhoto(idx);
+              tabs.appendChild(btn);
+              if (idx === 0) showPhoto(0);
+            };
+            r.readAsDataURL(f);
+          });
+        });
+
+        function showPhoto(idx) {
+          const viewer = $t7('#photoViewer');
+          const img = $t7('#previewImg');
+          img.src = photos[idx];
+          img.classList.remove('zoomed');
+          viewer.style.display = 'block';
+        }
+
+        window.quickAddItm = function(calibre) {
+          window.branches.push({ name: 'TABLERO OPERADOR', itm: calibre, eq: 'EQUIPOS', eqItm: '2x40A', ir: '10.0A', is: '10.2A', it: '0.0A' });
+          window.renderBranches();
+          window.draw();
+        };
+
+        window.applyPreset = function(type) {
+          if (type === 'MED_OP') {
+            $t7('#sourceType').value = 'MEDIDOR';
+            $t7('#owner').value = 'ENTEL';
+            $t7('#isPassBox').checked = false;
+            $t7('#mainBoard').value = 'Tablero OPERADOR ENTEL (Indep.)';
+            $t7('#mainItm').value = '3x63A';
+            $t7('#phases').value = '3F';
+            window.branches = [{ name: 'EQUIPOS ENTEL', itm: '2x40A', eq: 'RECTIFICADOR / AA', eqItm: '', ir: '14.5A', is: '14.9A', it: '0.0A' }];
+          } else if (type === 'CAJA_PASE') {
+            $t7('#sourceType').value = 'MEDIDOR';
+            $t7('#owner').value = 'CLARO';
+            $t7('#isPassBox').checked = true;
+            $t7('#mainBoard').value = 'Tablero PRINCIPAL (CAJA DE PASE)';
+            $t7('#phases').value = '1F';
+            window.branches = [{ name: 'Tablero OPERADOR CLARO', itm: '', eq: 'EQUIPOS CLARO', eqItm: '2x63A', ir: '15.8A', is: '16.2A', it: '0.0A' }];
+          } else if (type === 'POSTE_TRAFO') {
+            $t7('#sourceType').value = 'POSTE_TRAFO';
+            $t7('#owner').value = 'TU';
+            $t7('#isPassBox').checked = false;
+            $t7('#mainBoard').value = 'Tablero PRINCIPAL TU';
+            $t7('#mainItm').value = '3x125A';
+            $t7('#phases').value = '3F';
+            window.branches = [
+              { name: 'Tablero TELEFONICA', itm: '3x100A', eq: 'EQUIPOS TELEFONICA', eqItm: '2x63A', ir: '20.1A', is: '19.5A', it: '0.0A' },
+              { name: 'Tablero CLARO', itm: '3x100A', eq: 'EQUIPOS CLARO', eqItm: '2x80A', ir: '11.8A', is: '12.1A', it: '0.0A' }
+            ];
+          } else if (type === '2OP') {
+            $t7('#sourceType').value = 'MEDIDOR';
+            $t7('#owner').value = 'TU';
+            $t7('#isPassBox').checked = false;
+            $t7('#mainBoard').value = 'Tablero PRINCIPAL TU';
+            $t7('#mainItm').value = '3x100A';
+            $t7('#phases').value = '3F';
+            window.branches = [
+              { name: 'Tablero CLARO', itm: '3x50A', eq: 'EQUIPOS CLARO', eqItm: '2x40A', ir: '12.1A', is: '15.0A', it: '11.8A' },
+              { name: 'Tablero ENTEL', itm: '3x63A', eq: 'EQUIPOS ENTEL', eqItm: '2x40A', ir: '24.1A', is: '23.1A', it: '20.2A' }
+            ];
+          }
+          window.renderBranches();
+          window.draw();
+        };
+
+        window.renderBranches = function() {
+          const list = $t7('#branchList');
+          list.innerHTML = '';
+          window.branches.forEach((b, i) => {
+            const el = document.createElement('div');
+            el.className = 'branch';
+            el.innerHTML = `
+              <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:0.8rem; font-weight:700;">
+                <span>Derivación #${i + 1}</span>
+                <button type="button" class="btn btn-red" onclick="branches.splice(${i},1); renderBranches(); draw();">Quitar</button>
+              </div>
+              <div class="g2">
+                <div><label>Tablero Destino</label><input type="text" value="${b.name}" oninput="branches[${i}].name=this.value; draw();"></div>
+                <div><label>ITM Salida (vacío = directo)</label><input type="text" value="${b.itm}" oninput="branches[${i}].itm=this.value; draw();"></div>
+              </div>
+              <div class="g2" style="margin-top:5px;">
+                <div><label>Carga Final</label><input type="text" value="${b.eq}" oninput="branches[${i}].eq=this.value; draw();"></div>
+                <div><label>ITM Carga</label><input type="text" value="${b.eqItm}" oninput="branches[${i}].eqItm=this.value; draw();"></div>
+              </div>
+              <div class="g3" style="margin-top:5px;">
+                <div><label>Ir</label><input type="text" value="${b.ir}" oninput="branches[${i}].ir=this.value; draw();"></div>
+                <div><label>Is</label><input type="text" value="${b.is}" oninput="branches[${i}].is=this.value; draw();"></div>
+                <div><label>It</label><input type="text" value="${b.it}" oninput="branches[${i}].it=this.value; draw();"></div>
+              </div>`;
+            list.appendChild(el);
+          });
+        };
+
+        window.addBranch = function() {
+          window.branches.push({ name: 'TABLERO ENTEL', itm: '2x63A', eq: 'EQUIPOS ENTEL', eqItm: '2x40A', ir: '11.5A', is: '12.0A', it: '0.0A' });
+          window.renderBranches();
+          window.draw();
+        };
+
+        function jit(n = 1.1) { return $t7('#handStyle').checked ? (Math.random() - 0.5) * n : 0; }
+
+        function line(x1, y1, x2, y2, color = '#18181b', w = 2.6) {
+          ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(x1 + jit(), y1 + jit());
+          ctx.lineTo((x1 + x2) / 2 + jit(), (y1 + y2) / 2 + jit());
+          ctx.lineTo(x2 + jit(), y2 + jit()); ctx.stroke(); ctx.restore();
+        }
+
+        function rect(x, y, w, h, color = '#18181b') {
+          const o = $t7('#handStyle').checked ? 3 : 0;
+          line(x - o, y, x + w + o, y, color); line(x + w, y - o, x + w, y + h + o, color);
+          line(x + w + o, y + h, x - o, y + h, color); line(x, y + h + o, x, y - o, color);
+        }
+
+        function circle(cx, cy, r, color = '#18181b') {
+          ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(cx + jit(0.5), cy + jit(0.5), r, 0, Math.PI * 2);
+          ctx.stroke(); ctx.restore();
+        }
+
+        function txt(t, x, y, size = 18, color = '#18181b', align = 'center', bold = false) {
+          if (!t) return;
+          ctx.save(); ctx.font = `${bold ? '700' : '400'} ${size}px 'Kalam', cursive`;
+          ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle';
+          ctx.fillText(t, x, y); ctx.restore();
+        }
+
+        function breaker(x, y, amp) {
+          line(x - 22, y, x, y); line(x - 14, y - 15, x, y);
+          line(x, y, x, y - 16); line(x, y - 16, x + 12, y - 16); line(x + 12, y - 16, x + 12, y);
+          line(x + 12, y, x + 22, y);
+          ctx.save(); ctx.strokeStyle = '#18181b'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(x + 28, y - 10, 6, Math.PI, 0); ctx.stroke(); ctx.restore();
+          line(x + 34, y - 10, x + 34, y); line(x + 34, y, x + 52, y);
+          if (amp) txt(amp, x + 16, y + 23, 18, '#c81e1e', 'center', true);
+        }
+
+        function slashes(x, y, mode) {
+          const c = mode === '3F+N' ? 4 : (mode === '3F' ? 3 : 2);
+          for (let i = 0; i < c; i++) {
+            const sx = x - ((c - 1) * 7) / 2 + i * 7;
+            line(sx - 5, y - 11, sx + 5, y + 11, '#1e3a8a', 2);
+          }
+        }
+
+        function drawPosteTransformador(x, y) {
+          line(x, y - 85, x, y + 85, '#18181b', 3.4);
+          line(x - 28, y - 72, x + 28, y - 72, '#18181b', 3);
+          line(x - 20, y - 80, x - 20, y - 72);
+          line(x + 20, y - 80, x + 20, y - 72);
+          circle(x + 26, y - 12, 18, '#1e3a8a');
+          circle(x + 26, y + 12, 18, '#1e3a8a');
+          line(x + 44, y, x + 85, y, '#18181b', 2.6);
+          txt('POSTE', x + 22, y - 92, 16, '#18181b', 'center', true);
+          txt('Sin medidor / Conexión directa', x + 75, y + 50, 14, '#c81e1e', 'center', true);
+          txt('TRANSFORMADOR', x + 75, y + 68, 15, '#c81e1e', 'center', true);
+        }
+
+        window.draw = function() {
+          canvas.height = Math.max(660, 260 + window.branches.length * 165);
+          ctx.fillStyle = '#fdfdfb'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          if ($t7('#gridBg').checked) {
+            ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1;
+            for (let x = 0; x < canvas.width; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+            for (let y = 0; y < canvas.height; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+          }
+
+          const site = $t7('#siteName').value.toUpperCase();
+          const owner = $t7('#owner').value;
+          const sourceType = $t7('#sourceType').value;
+          const serial = $t7('#serial').value;
+          const kwh = $t7('#kwh').value;
+          const mainBoard = $t7('#mainBoard').value;
+          const phases = $t7('#phases').value;
+          const isPassBox = $t7('#isPassBox').checked;
+          const mainItm = $t7('#mainItm').value;
+          const bridge = $t7('#bridge').value;
+          const y0 = 225;
+
+          txt(`DIAGRAMA UNIFILAR DEL SITE "${site}"`, canvas.width / 2, 35, 23, '#0f172a', 'center', true);
+          line(canvas.width / 2 - 230, 50, canvas.width / 2 + 230, 50);
+
+          if (sourceType === 'MEDIDOR') {
+            txt('Medidor', 110, 90, 19, '#18181b', 'center', true);
+            txt(owner, 110, 112, 19, '#1e3a8a', 'center', true);
+            rect(50, 130, 120, 45); txt(serial, 110, 153, 16, '#18181b', 'center', true);
+            rect(50, 182, 120, 125); breaker(90, y0, '');
+            rect(68, 258, 84, 32); txt(kwh, 110, 275, 15, '#18181b', 'center', true);
+            line(142, y0, 300, y0); slashes(225, y0, phases);
+          } else if (sourceType === 'POSTE_TRAFO') {
+            drawPosteTransformador(85, y0);
+            line(170, y0, 300, y0); slashes(240, y0, phases);
+          } else {
+            line(40, y0, 300, y0); slashes(245, y0, phases);
+            txt('Medidor no ubicado,', 140, y0 - 32, 16, '#c81e1e', 'center', true);
+            txt('conexión directa', 140, y0 - 13, 16, '#c81e1e', 'center', true);
+          }
+
+          const boxH = Math.max(235, 135 + window.branches.length * 150);
+          txt(mainBoard, 470, 98, 20, '#18181b', 'center', true);
+          rect(300, 120, 340, boxH);
+
+          const busX = 505;
+          if (isPassBox) {
+            line(300, y0, busX, y0, '#18181b', 2.8);
+            circle(400, y0, 5, '#c81e1e');
+            txt('CAJA DE PASE', 400, y0 - 28, 17, '#c81e1e', 'center', true);
+            txt('(Paso directo / Empalme)', 400, y0 - 10, 14, '#475569', 'center');
+          } else {
+            txt('Interruptor General', 385, 165, 16, '#18181b', 'center', true);
+            breaker(365, y0, mainItm);
+            line(417, y0, busX, y0);
+            if (bridge) txt(bridge, 385, y0 + 44, 14, '#1e3a8a', 'center', true);
+          }
+
+          const ey = bridge ? y0 + 68 : y0 + 52;
+          txt(`Vrs=${$t7('#vrs').value}`, 318, ey, 15, '#18181b', 'left');
+          txt(`Vst=${$t7('#vst').value}`, 318, ey + 20, 15, '#18181b', 'left');
+          txt(`Vrt=${$t7('#vrt').value}`, 318, ey + 40, 15, '#18181b', 'left');
+          txt(`Ir=${$t7('#ir').value}`, 420, ey, 15, '#1e3a8a', 'left');
+          txt(`Is=${$t7('#is').value}`, 420, ey + 20, 15, '#1e3a8a', 'left');
+          txt(`It=${$t7('#it').value}`, 420, ey + 40, 15, '#1e3a8a', 'left');
+
+          if (window.branches.length > 0) {
+            if (window.branches.length > 1) line(busX, y0, busX, y0 + (window.branches.length - 1) * 150, '#18181b', 3.2);
+            window.branches.forEach((b, i) => {
+              const by = y0 + i * 150;
+              if (b.itm) {
+                line(busX, by, 535, by);
+                breaker(555, by, b.itm);
+                line(607, by, 760, by);
+              } else {
+                line(busX, by, 760, by);
+              }
+              slashes(690, by, (b.itm || mainItm).startsWith('3') ? '3F' : '1F');
+              txt(`Ir=${b.ir}  Is=${b.is}  It=${b.it}`, 705, by + 26, 14, '#1e3a8a', 'center');
+
+              txt(b.name, 880, by - 64, 17, '#18181b', 'center', true);
+              rect(760, by - 50, 460, 108);
+              if (b.eqItm) {
+                line(760, by, 815, by);
+                breaker(835, by, b.eqItm);
+                line(887, by, 1010, by);
+              } else {
+                line(760, by, 1010, by);
+              }
+              rect(1010, by - 24, 185, 48, '#1e3a8a');
+              txt(b.eq || b.name, 1102, by, 16, '#1e3a8a', 'center', true);
+            });
+          }
+        };
+
+        window.downloadPNG = function() {
+          const site = ($t7('#siteName').value || 'SITE').trim().replace(/\s+/g, '_');
+          const a = document.createElement('a');
+          a.download = `Diagrama_Unifilar_${site}.png`;
+          a.href = canvas.toDataURL('image/png');
+          a.click();
+        };
+
+        window.renderBranches();
+        document.fonts.ready.then(() => window.draw());
+      })();
+      </script>
+    <!-- PESTAÑA 8: AUTOLLENADO F9 -->
+    <section id="tabAutollenadoF9" class="tab-panel" role="tabpanel" hidden>
+      <link rel="stylesheet" href="estilos.css">
+      <style>
+        #tabAutollenadoF9 .editor-box { margin-top: 25px; border-top: 2px solid #ddd; padding-top: 20px; }
+        #tabAutollenadoF9 .tabs { display: flex; gap: 5px; margin-bottom: 15px; }
+        #tabAutollenadoF9 .tab-btn { flex: 1; padding: 10px; border: 1px solid #0056b3; background: #fff; color: #0056b3; cursor: pointer; font-weight: bold; border-radius: 6px; }
+        #tabAutollenadoF9 .tab-btn.active { background: #0056b3; color: #fff; }
+        #tabAutollenadoF9 .fila-edit { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; background: #f9f9f9; padding: 6px; border-radius: 5px; border: 1px solid #eee; }
+        #tabAutollenadoF9 .fila-num { width: 35px; font-weight: bold; font-size: 12px; color: #555; }
+        #tabAutollenadoF9 .fila-edit select { padding: 5px; border-radius: 4px; border: 1px solid #ccc; }
+        #tabAutollenadoF9 .fila-edit input { flex: 1; padding: 5px; border-radius: 4px; border: 1px solid #ccc; }
+        #tabAutollenadoF9 .acciones-editor { display: flex; gap: 10px; margin-top: 15px; }
+        #tabAutollenadoF9 .btn-guardar { flex: 2; background: #0056b3; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        #tabAutollenadoF9 .btn-reset { flex: 1; background: #dc3545; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+      </style>
+
+      <div class="contenedor" style="max-width: 750px;">
+        <h1>⚡ Herramienta de Autollenado F9</h1>
+        <p style="text-align: center; color: #555;">Instala el botón en tu navegador o personaliza las respuestas de cada formato.</p>
+
+        <div class="paso">
+          <h3>Paso 1: Muestra tu barra de marcadores</h3>
+          <p style="margin: 0;">Presiona <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> en Chrome o Edge.</p>
+        </div>
+
+        <div class="paso">
+          <h3>Paso 2: Instala o actualiza el botón</h3>
+          <div class="zona-arrastre">
+            <a id="link-bookmarklet" class="bookmarklet-btn" href="#">⚡ Autollenado F9</a>
+            <p class="nota" style="margin-top: 12px; margin-bottom: 0;">⬆️ Arrastra este botón azul hasta tu barra de marcadores ⬆️</p>
+          </div>
+          <div style="text-align: center;">
+            <button type="button" class="btn-copiar" onclick="copiarCodigo()">📋 Copiar Código Manualmente</button>
+          </div>
+        </div>
+
+        <!-- PASO 3 UBICADO ANTES DE EDITAR -->
+        <div class="paso">
+          <h3>Paso 3: Uso en el formulario</h3>
+          <ol style="margin: 0; padding-left: 20px;">
+            <li>Abre la web del formulario F9.</li>
+            <li>Haz clic en el marcador <b>⚡ Autollenado F9</b>.</li>
+            <li>Haz clic en el desplegable <b>1.1</b> y elige el formato en la ventana flotante.</li>
+          </ol>
+        </div>
+
+        <!-- SECCIÓN DE EDICIÓN DE FORMATOS -->
+        <div class="editor-box">
+          <h2 style="color: #0056b3; font-size: 18px; margin-top: 0;">✏️ Personalizar Textos y Opciones por Formato</h2>
+          <p style="font-size: 13px; color: #666;">Si editas algún campo, haz clic en <b>Guardar y Actualizar Botón</b> y vuelve a arrastrar el botón azul de arriba a tu barra de marcadores.</p>
+
+          <div class="tabs">
+            <button type="button" class="tab-btn active" onclick="cambiarTab('monopolo', this)">Sitio Público (Monopolo)</button>
+            <button type="button" class="tab-btn" onclick="cambiarTab('formato2', this)">Torre Greenfield</button>
+            <button type="button" class="tab-btn" onclick="cambiarTab('rooftop', this)">Formato Rooftop</button>
+          </div>
+
+          <div id="lista-campos" style="max-height: 400px; overflow-y: auto; padding-right: 5px;"></div>
+
+          <div class="acciones-editor">
+            <button type="button" class="btn-guardar" onclick="guardarCambios()">💾 Guardar y Actualizar Botón</button>
+            <button type="button" class="btn-reset" onclick="restaurarOriginal()">🔄 Restaurar Original</button>
+          </div>
+        </div>
+      </div>
+
+      <script src="datos.js"></script>
+      <script>
+        const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+        let datosEditados = JSON.parse(localStorage.getItem('F9_CUSTOM_DATA')) || JSON.parse(JSON.stringify(FORMATOS_F9));
+        let tabActual = 'monopolo';
+
+        function renderizarEditor() {
+          const contenedor = document.getElementById('lista-campos');
+          contenedor.innerHTML = '';
+          const lista = datosEditados[tabActual];
+
+          lista.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'fila-edit';
+            
+            if (item.t === 'X') {
+              div.innerHTML = `<span class="fila-num">#${index + 1}</span><span style="color:#888; font-size:13px;">⏭️ Fila omitida (Saltar)</span>`;
+            } else if (item.t === 'S4') {
+              div.innerHTML = `
+                <span class="fila-num">#${index + 1}</span>
+                <span style="font-size:12px; width:85px;">Sub-ítem 4:</span>
+                <input type="text" value="${item.v}" onchange="actualizarValor(${index}, 'v', this.value)" placeholder="Valor numérico">
+              `;
+            } else {
+              div.innerHTML = `
+                <span class="fila-num">#${index + 1}</span>
+                <select onchange="actualizarValor(${index}, 'o', this.value)">
+                  <option value="OK" ${item.o === 'OK' ? 'selected' : ''}>OK</option>
+                  <option value="NOK" ${item.o === 'NOK' ? 'selected' : ''}>NOK</option>
+                  <option value="NA" ${item.o === 'NA' ? 'selected' : ''}>NA</option>
+                </select>
+                <input type="text" value="${item.c || ''}" ${item.t === 'O' ? 'disabled placeholder="Solo opción (sin texto)"' : ''} onchange="actualizarValor(${index}, 'c', this.value)">
+              `;
+            }
+            contenedor.appendChild(div);
+          });
+        }
+
+        function actualizarValor(index, campo, valor) {
+          datosEditados[tabActual][index][campo] = valor;
+        }
+
+        function cambiarTab(nombre, btn) {
+          tabActual = nombre;
+          document.querySelectorAll('#tabAutollenadoF9 .tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderizarEditor();
+        }
+
+        function actualizarBookmarklet() {
+          const datosStr = JSON.stringify(datosEditados);
+          const loaderCode = `(function(){
+            window.FORMATOS_F9_CUSTOM = ${datosStr};
+            var s1=document.createElement('script');s1.src='${baseUrl}datos.js?v='+Date.now();
+            s1.onload=function(){
+              var s2=document.createElement('script');s2.src='${baseUrl}motor.js?v='+Date.now();
+              document.body.appendChild(s2);
+            };
+            document.body.appendChild(s1);
+          })();`;
+          
+          const bookmarkletUrl = 'javascript:' + encodeURIComponent(loaderCode);
+          document.getElementById('link-bookmarklet').href = bookmarkletUrl;
+          return bookmarkletUrl;
+        }
+
+        function guardarCambios() {
+          localStorage.setItem('F9_CUSTOM_DATA', JSON.stringify(datosEditados));
+          actualizarBookmarklet();
+          alert('✅ ¡Cambios guardados! Ahora arrastra nuevamente el botón azul "⚡ Autollenado F9" a tu barra de marcadores (y borra el anterior) para usar tus nuevos textos.');
+        }
+
+        function restaurarOriginal() {
+          if(confirm('¿Seguro que deseas volver a los textos originales de fábrica?')){
+            localStorage.removeItem('F9_CUSTOM_DATA');
+            datosEditados = JSON.parse(JSON.stringify(FORMATOS_F9));
+            renderizarEditor();
+            actualizarBookmarklet();
+            alert('🔄 Valores originales restaurados.');
+          }
+        }
+
+        function copiarCodigo() {
+          const url = actualizarBookmarklet();
+          navigator.clipboard.writeText(url).then(() => {
+            alert('¡Código actualizado copiado! Pégalo en la URL de tu marcador.');
+          });
+        }
+
+        renderizarEditor();
+        actualizarBookmarklet();
+      </script>
+    </section>
+  </div>
+
+  <script src="https://jsdelivr.net" defer></script>
+  <script src="https://jsdelivr.net" defer></script>
+  <script src="https://unpkg.com" crossorigin="" defer></script>
+  <script src="https://jsdelivr.net" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
