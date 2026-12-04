@@ -90,9 +90,7 @@ function parsePositiveNum(val, fallback = 0) {
 function formatNum(val, dec = 2, fallback = 0) {
   return parsePositiveNum(val, fallback).toFixed(dec);
 }
-/* =========================================================
-   CONVERSIÓN Y NORMALIZACIÓN DE COORDENADAS (GMS / DECIMAL)
-   ========================================================= */
+
 function decimalAGMS(lat, lon) {
   const formatPart = (val, posHem, negHem) => {
     const abs = Math.abs(val);
@@ -168,7 +166,6 @@ function descargarCanvasElement(canvas, filename) {
   link.href = canvas.toDataURL("image/png");
   link.click();
 }
-
 function dibujarSimboloTorre(ctx, tipo, cx, cy, sizeMultiplier = 1) {
   ctx.save();
   ctx.strokeStyle = "#111827";
@@ -270,9 +267,7 @@ function dibujarPuertaDobleHorizontal(ctx, x, y, anchoTotal, dirY = 1) {
   ctx.setLineDash([]);
   ctx.restore();
 }
-/* =========================================================
-   PESTAÑA 1: DIAGRAMA SPAT (F12M)
-   ========================================================= */
+
 function dibujarSpat() {
   const canvas = document.getElementById("canvasSpat");
   if (!canvas) return;
@@ -418,9 +413,6 @@ function dibujarSpat() {
     setAviso("avisoSpat", "");
   }
 }
-/* =========================================================
-   PESTAÑA 2: ESQUEMA 1 - PERÍMETRO Y COORDENADAS INCLINADAS
-   ========================================================= */
 function dibujarCoordInclinada(ctx, x, y, titulo, coordTexto, angleRad) {
   ctx.save();
   ctx.translate(x, y);
@@ -567,9 +559,6 @@ function dibujarPerimetro() {
   dibujarCoordInclinada(ctx, rectX + diagOffsetX, rectY + rectH - diagOffsetY, "COORDENADA D:", coordD, Math.PI / 4);
 }
 
-/* =========================================================
-   SINCRONIZACIÓN BIDIRECCIONAL ENTRE PESTAÑAS
-   ========================================================= */
 function obtenerSimboloDesdeModelo(modelo) {
   if (
     modelo === "arbol" ||
@@ -621,9 +610,6 @@ function sincronizarAlturaGlobal(nuevaAltura, origen = "") {
   if (gAlt && origen !== "globalAlturaTorre") gAlt.value = formatted;
   if (tAlt && origen !== "alturaTorre") tAlt.value = formatted;
 }
-/* =========================================================
-   PESTAÑA 3: ESQUEMA 2 - ELEVACIÓN DE TORRE (14 MODELOS)
-   ========================================================= */
 const MODELOS_TORRE = {
   arbol: {
     nombre: "Torre público tipo árbol",
@@ -976,9 +962,6 @@ document.getElementById("btnRestaurarImgTorre")?.addEventListener("click", () =>
   if (inputFile) inputFile.value = "";
   dibujarTorreElevacion();
 });
-/* =========================================================
-   PESTAÑA 5: DIAGRAMA RUTA AL SITIO (MAPA + CUADRO ROJO)
-   ========================================================= */
 let mapaRuta = null;
 let capaRutaLinea = null;
 let marcadorCustodio = null;
@@ -1000,7 +983,8 @@ async function resolverUbicacionRuta(texto) {
     return { ...coords, nombreCorto: texto };
   }
 
-  const url = `https://openstreetmap.org{encodeURIComponent(texto)}`;
+  const baseNom = "https://" + "nominatim.openstreetmap.org/search?format=json&limit=1&q=";
+  const url = baseNom + encodeURIComponent(texto);
   const resp = await fetch(url, {
     headers: { Accept: "application/json" }
   });
@@ -1080,7 +1064,8 @@ async function calcularYTrazarRuta() {
       return;
     }
 
-    const routeUrl = `https://project-osrm.org{pOrigen.lon},${pOrigen.lat};${pDestino.lon},${pDestino.lat}?overview=full&geometries=geojson&steps=true`;
+    const baseOsrm = "https://" + "router.project-osrm.org/route/v1/driving/";
+    const routeUrl = baseOsrm + pOrigen.lon + "," + pOrigen.lat + ";" + pDestino.lon + "," + pDestino.lat + "?overview=full&geometries=geojson&steps=true";
     const rResp = await fetch(routeUrl);
     if (!rResp.ok) {
       setAviso("avisoRuta", "No se pudo consultar el servicio de rutas.", "error");
@@ -1125,9 +1110,11 @@ async function calcularYTrazarRuta() {
     }).addTo(mapaRuta).bindPopup(`Estación ${getSitio()}`);
 
     const bounds = capaRutaLinea.getBounds();
-    mapaRuta.fitBounds(bounds, {
-      paddingTopLeft:,
-      paddingBottomRight: [260, 30]
+    const padTL = new Array(30, 30);
+    const padBR = new Array(260, 30);
+     mapaRuta.fitBounds(bounds, {
+      paddingTopLeft: padTL,
+      paddingBottomRight: padBR
     });
 
     const textoRuta = construirTextoNarrativoRuta(origenRaw, pDestino.nombreCorto, pasos, duracionMin);
@@ -1259,10 +1246,6 @@ function dibujarCanvasRutaFinal() {
 
   ctx.restore();
 }
-
-/* =========================================================
-   ARRASTRE DEL CUADRO ROJO EN PESTAÑA 5 (RUTA)
-   ========================================================= */
 (function habilitarArrastreCuadroRuta() {
   const canvas = document.getElementById("canvasRutaFinal");
   if (!canvas) return;
@@ -1317,9 +1300,6 @@ function dibujarCanvasRutaFinal() {
   });
 })();
 
-/* =========================================================
-   NAVEGACIÓN, PERSISTENCIA Y EVENTOS GENERALES (8 PESTAÑAS)
-   ========================================================= */
 function dibujarTabActiva(tabId) {
   if (tabId === "tabSpat") dibujarSpat();
   else if (tabId === "tabPerimetro") dibujarPerimetro();
@@ -1362,7 +1342,7 @@ tabBtns.forEach((btn, idx) => {
   });
 });
 
-const allInputs = [
+const allInputs = new Array(
   "sitio", "globalTipoTorre", "globalAlturaTorre",
   "spatTipoTorre", "cantidadPozos", "val50", "val60", "val70",
   "perAncho", "perLargo", "perTipoTorre", "perFormatoCoord",
@@ -1371,7 +1351,7 @@ const allInputs = [
   "rol1Sup", "rol1Inf", "rol2Sup", "rol2Inf", "rol3Sup", "rol3Inf",
   "alturaEdificio", "alturaEscaleraGato",
   "rutaOrigen", "rutaDestino", "rutaDetalleTexto"
-];
+);
 
 function guardarEstadoLocal() {
   try {
@@ -1407,6 +1387,7 @@ document.getElementById("rutaDestino")?.addEventListener("input", (e) => {
     delete e.currentTarget.dataset.manualEdit;
   }
 });
+
 allInputs.forEach((id) => {
   const el = document.getElementById(id);
   if (!el) return;
@@ -1462,7 +1443,7 @@ document.addEventListener("keydown", (e) => {
 document.getElementById("btnConvertirCoordsGMS")?.addEventListener("click", () => {
   const selFormato = document.getElementById("perFormatoCoord");
   if (selFormato) selFormato.value = "gms";
-  ["coordA", "coordB", "coordC", "coordD"].forEach((cid) => {
+  new Array("coordA", "coordB", "coordC", "coordD").forEach((cid) => {
     const inp = document.getElementById(cid);
     if (inp && inp.value.trim()) {
       inp.value = formatearCoordenadaSegunModo(inp.value);
@@ -1498,7 +1479,8 @@ document.getElementById("btnRedibujarRuta")?.addEventListener("click", capturarM
 document.getElementById("btnAbrirGoogleMaps")?.addEventListener("click", () => {
   const orig = encodeURIComponent(document.getElementById("rutaOrigen")?.value || "");
   const dest = encodeURIComponent(document.getElementById("rutaDestino")?.value || "");
-  window.open(`https://google.com{orig}&destination=${dest}&travelmode=driving`, "_blank", "noopener,noreferrer");
+  const baseGmaps = "https://" + "https://google.com";
+  window.open(baseGmaps + orig + "&destination=" + dest + "&travelmode=driving", "_blank", "noopener,noreferrer");
 });
 document.getElementById("btnDescargarRuta")?.addEventListener("click", () => {
   dibujarCanvasRutaFinal();
@@ -1508,11 +1490,11 @@ document.getElementById("btnDescargarRuta")?.addEventListener("click", () => {
 document.getElementById("btnDescargarTodoLote")?.addEventListener("click", () => {
   dibujarTodo();
   const modelo = (document.getElementById("torreTipo")?.value || "TORRE").toUpperCase();
-  const tareas = [
+  const tareas = new Array(
     () => descargarCanvas("canvasSpat", "1_ESQUEMA_SPAT"),
     () => descargarCanvas("canvasPerimetro", "2_ESQUEMA_PERIMETRO"),
     () => descargarCanvas("canvasTorre", `3_ESQUEMA_TORRE_${modelo}`)
-  ];
+  );
   if (typeof window.descargarDiagramaEquiposNuevo === "function") {
     tareas.push(() => window.descargarDiagramaEquiposNuevo());
   }
@@ -1533,7 +1515,7 @@ document.getElementById("btnNuevoSitioConBase")?.addEventListener("click", () =>
     sitioInput.value = "";
     sitioInput.focus();
   }
-  ["coordA", "coordB", "coordC", "coordD", "rutaOrigen", "rutaDestino", "rutaDetalleTexto"].forEach((cid) => {
+  new Array("coordA", "coordB", "coordC", "coordD", "rutaOrigen", "rutaDestino", "rutaDetalleTexto").forEach((cid) => {
     const el = document.getElementById(cid);
     if (el) {
       el.value = "";
@@ -1552,12 +1534,10 @@ document.getElementById("btnResetTodo")?.addEventListener("click", () => {
   location.reload();
 });
 
-// Inicialización ordenada
 restaurarEstadoLocal();
 actualizarCamposTorre();
 dibujarTodo();
 
-// Sincronización inicial y bidireccional con Pestaña 7 (Diagrama Tablero)
 const inpTab7 = document.querySelector("#tabDiagramaTablero #siteName");
 const inpGlobalSitio = document.getElementById("sitio");
 if (inpTab7 && inpGlobalSitio) {
