@@ -1005,7 +1005,11 @@ async function resolverUbicacionRuta(texto) {
 }
 
 function inicializarMapaRuta() {
-  if (mapaRuta || typeof L === "undefined") return;
+  if (mapaRuta) return;
+  if (typeof L === "undefined") {
+    setTimeout(inicializarMapaRuta, 300);
+    return;
+  }
   const el = document.getElementById("mapaRutaLeaflet");
   if (!el) return;
 
@@ -1020,7 +1024,12 @@ function inicializarMapaRuta() {
   mapaRuta.on("moveend zoomend", () => {
     setTimeout(capturarMapaParaCanvasRuta, 350);
   });
+
+  setTimeout(() => {
+    if (mapaRuta) mapaRuta.invalidateSize();
+  }, 200);
 }
+
 
 function construirTextoNarrativoRuta(origenTexto, destinoNombre, pasos, duracionMin) {
   const sitio = getSitio();
