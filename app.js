@@ -1197,7 +1197,7 @@ async function capturarMapaParaCanvasRuta() {
             resolve();
           };
           img.onerror = () => resolve();
-          img.src = `https://openstreetmap.org{zoom}/${normX}/${ty}.png`;
+          img.src = `https://cartocdn.com{zoom}/${normX}/${ty}.png`;
         })
       );
     }
