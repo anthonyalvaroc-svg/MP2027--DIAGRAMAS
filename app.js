@@ -1157,11 +1157,11 @@ async function calcularYTrazarRuta() {
 
 async function capturarMapaParaCanvasRuta() {
   if (!mapaRuta) return;
-  const mapEl = document.getElementById("mapaRutaLeaflet");
-  if (!mapEl) return;
+  const targetCanvas = document.getElementById("canvasRutaFinal");
+  if (!targetCanvas) return;
 
-  const w = mapEl.clientWidth || 600;
-  const h = mapEl.clientHeight || 420;
+  const w = targetCanvas.width;  // 900
+  const h = targetCanvas.height; // 540
   const offCanvas = document.createElement("canvas");
   offCanvas.width = w;
   offCanvas.height = h;
@@ -1171,22 +1171,27 @@ async function capturarMapaParaCanvasRuta() {
   octx.fillRect(0, 0, w, h);
 
   const zoom = Math.round(mapaRuta.getZoom());
-  const bounds = mapaRuta.getPixelBounds();
-  const tileSize = 256;
+  const center = mapaRuta.getCenter();
+  const centerPx = mapaRuta.project(center, zoom);
+  const topLeftPx = L.point(centerPx.x - w / 2, centerPx.y - h / 2);
 
-  const minTileX = Math.floor(bounds.min.x / tileSize);
-  const maxTileX = Math.floor(bounds.max.x / tileSize);
-  const minTileY = Math.floor(bounds.min.y / tileSize);
-  const maxTileY = Math.floor(bounds.max.y / tileSize);
+  const tileSize = 256;
+  const minTileX = Math.floor(topLeftPx.x / tileSize);
+  const maxTileX = Math.floor((topLeftPx.x + w) / tileSize);
+  const minTileY = Math.floor(topLeftPx.y / tileSize);
+  const maxTileY = Math.floor((topLeftPx.y + h) / tileSize);
   const maxIndex = Math.pow(2, zoom);
+
+  // Servidor con CORS abierto (Access-Control-Allow-Origin: *)
+  const hostTile = "https://" + "https://cartocdn.com";
 
   const promesas = [];
   for (let tx = minTileX; tx <= maxTileX; tx++) {
     for (let ty = minTileY; ty <= maxTileY; ty++) {
       if (ty < 0 || ty >= maxIndex) continue;
       const normX = ((tx % maxIndex) + maxIndex) % maxIndex;
-      const drawX = tx * tileSize - bounds.min.x;
-      const drawY = ty * tileSize - bounds.min.y;
+      const drawX = Math.round(tx * tileSize - topLeftPx.x);
+      const drawY = Math.round(ty * tileSize - topLeftPx.y);
 
       promesas.push(
         new Promise((resolve) => {
@@ -1197,9 +1202,7 @@ async function capturarMapaParaCanvasRuta() {
             resolve();
           };
           img.onerror = () => resolve();
-          const baseArc = "https://" + "https://arcgisonline.com";
-          img.src = baseArc + zoom + "/" + ty + "/" + normX;
-
+          img.src = hostTile + zoom + "/" + normX + "/" + ty + ".png";
         })
       );
     }
@@ -1207,6 +1210,7 @@ async function capturarMapaParaCanvasRuta() {
 
   await Promise.all(promesas);
 
+  // Proyectar polilínea al mismo sistema de coordenadas del offCanvas
   if (capaRutaLinea) {
     const latlngs = capaRutaLinea.getLatLngs();
     if (latlngs.length > 1) {
@@ -1217,7 +1221,7 @@ async function capturarMapaParaCanvasRuta() {
       octx.lineCap = "round";
       octx.beginPath();
       latlngs.forEach((ll, idx) => {
-        const pt = mapaRuta.latLngToContainerPoint(ll);
+        const pt = mapaRuta.project(ll, zoom).subtract(topLeftPx);
         if (idx === 0) octx.moveTo(pt.x, pt.y);
         else octx.lineTo(pt.x, pt.y);
       });
@@ -1226,12 +1230,13 @@ async function capturarMapaParaCanvasRuta() {
     }
   }
 
+  // Proyectar marcadores
   const dibujarPin = (marker, color) => {
     if (!marker) return;
-    const pt = mapaRuta.latLngToContainerPoint(marker.getLatLng());
+    const pt = mapaRuta.project(marker.getLatLng(), zoom).subtract(topLeftPx);
     octx.save();
     octx.beginPath();
-    octx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
+    octx.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
     octx.fillStyle = color;
     octx.fill();
     octx.lineWidth = 3;
@@ -1246,7 +1251,6 @@ async function capturarMapaParaCanvasRuta() {
   imagenMapaBase = offCanvas;
   dibujarCanvasRutaFinal();
 }
-
 function envolverTextoCanvas(ctx, texto, maxWidth) {
   const palabras = texto.split(/\s+/);
   const lineas = [];
