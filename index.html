@@ -1930,7 +1930,7 @@
       })();
       </script>
 
-          <!-- PESTAÑA 8: AUTOLLENADO F9 -->
+    <!-- PESTAÑA 8: AUTOLLENADO F9 -->
     <section id="tabAutollenadoF9" class="tab-panel" role="tabpanel" hidden>
       <div class="contenedor">
         <h1>⚡ Herramienta de Autollenado F9</h1>
@@ -1948,7 +1948,7 @@
             <p class="nota" style="margin-top: 12px; margin-bottom: 0;">⬆️ Arrastra este botón azul hasta tu barra de marcadores ⬆️</p>
           </div>
           <div style="text-align: center;">
-            <button type="button" class="btn-copiar" onclick="copiarCodigoF9()">📋 Copiar Código Manualmente</button>
+            <button type="button" class="btn-copiar" id="btnCopiarF9">📋 Copiar Código Manualmente</button>
           </div>
         </div>
 
@@ -1966,16 +1966,16 @@
           <p style="font-size: 13px; color: #666;">Si editas algún campo, haz clic en <b>Guardar y Actualizar Botón</b> y vuelve a arrastrar el botón azul de arriba a tu barra de marcadores.</p>
 
           <div class="tabs">
-            <button type="button" class="tab-btn active" onclick="cambiarTabF9('monopolo', this)">Sitio Público (Monopolo)</button>
-            <button type="button" class="tab-btn" onclick="cambiarTabF9('formato2', this)">Torre Greenfield</button>
-            <button type="button" class="tab-btn" onclick="cambiarTabF9('rooftop', this)">Formato Rooftop</button>
+            <button type="button" class="tab-btn active" data-f9-tab="monopolo">Sitio Público (Monopolo)</button>
+            <button type="button" class="tab-btn" data-f9-tab="formato2">Torre Greenfield</button>
+            <button type="button" class="tab-btn" data-f9-tab="rooftop">Formato Rooftop</button>
           </div>
 
           <div id="lista-campos" style="max-height: 400px; overflow-y: auto; padding-right: 5px;"></div>
 
           <div class="acciones-editor">
-            <button type="button" class="btn-guardar" onclick="guardarCambiosF9()">💾 Guardar y Actualizar Botón</button>
-            <button type="button" class="btn-reset" onclick="restaurarOriginalF9()">🔄 Restaurar Original</button>
+            <button type="button" class="btn-guardar" id="btnGuardarF9">💾 Guardar y Actualizar Botón</button>
+            <button type="button" class="btn-reset" id="btnResetF9">🔄 Restaurar Original</button>
           </div>
         </div>
       </div>
@@ -1992,7 +1992,7 @@
           let datosEditados = JSON.parse(localStorage.getItem('F9_CUSTOM_DATA')) || JSON.parse(JSON.stringify(fallbackF9));
           let tabActual = 'monopolo';
 
-          window.renderizarEditorF9 = function() {
+          function renderizarEditorF9() {
             const contenedor = document.getElementById('lista-campos');
             if (!contenedor) return;
             contenedor.innerHTML = '';
@@ -2004,74 +2004,81 @@
               if (item.t === 'X') {
                 div.innerHTML = '<span class="fila-num">#' + (index + 1) + '</span><span style="color:#888; font-size:13px;">⏭️ Fila omitida (Saltar)</span>';
               } else if (item.t === 'S4') {
-                div.innerHTML = '<span class="fila-num">#' + (index + 1) + '</span><span style="font-size:12px; width:85px;">Sub-ítem 4:</span><input type="text" value="' + (item.v || '') + '" onchange="actualizarValorF9(' + index + ', \'v\', this.value)" placeholder="Valor numérico">';
+                div.innerHTML = '<span class="fila-num">#' + (index + 1) + '</span><span style="font-size:12px; width:85px;">Sub-ítem 4:</span><input type="text" data-idx="' + index + '" data-field="v" value="' + (item.v || '') + '" placeholder="Valor numérico">';
               } else {
                 div.innerHTML = '<span class="fila-num">#' + (index + 1) + '</span>' +
-                  '<select onchange="actualizarValorF9(' + index + ', \'o\', this.value)">' +
+                  '<select data-idx="' + index + '" data-field="o">' +
                   '<option value="OK" ' + (item.o === 'OK' ? 'selected' : '') + '>OK</option>' +
                   '<option value="NOK" ' + (item.o === 'NOK' ? 'selected' : '') + '>NOK</option>' +
                   '<option value="NA" ' + (item.o === 'NA' ? 'selected' : '') + '>NA</option>' +
                   '</select>' +
-                  '<input type="text" value="' + (item.c || '') + '" ' + (item.t === 'O' ? 'disabled placeholder="Solo opción (sin texto)"' : '') + ' onchange="actualizarValorF9(' + index + ', \'c\', this.value)">';
+                  '<input type="text" data-idx="' + index + '" data-field="c" value="' + (item.c || '') + '" ' + (item.t === 'O' ? 'disabled placeholder="Solo opción (sin texto)"' : '') + '>';
               }
               contenedor.appendChild(div);
             });
-          };
 
-          window.actualizarValorF9 = function(index, campo, valor) {
-            datosEditados[tabActual][index][campo] = valor;
-          };
+            contenedor.querySelectorAll('select, input').forEach(el => {
+              el.addEventListener('change', function() {
+                const idx = parseInt(this.dataset.idx, 10);
+                const field = this.dataset.field;
+                datosEditados[tabActual][idx][field] = this.value;
+              });
+            });
+          }
 
-          window.cambiarTabF9 = function(nombre, btn) {
-            tabActual = nombre;
-            document.querySelectorAll('#tabAutollenadoF9 .tab-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            window.renderizarEditorF9();
-          };
-
-          window.actualizarBookmarkletF9 = function() {
+          function actualizarBookmarkletF9() {
             const datosStr = JSON.stringify(datosEditados);
             const loaderCode = "(function(){window.FORMATOS_F9_CUSTOM=" + datosStr + ";var s1=document.createElement('script');s1.src='" + baseUrl + "datos.js?v='+Date.now();s1.onload=function(){var s2=document.createElement('script');s2.src='" + baseUrl + "motor.js?v='+Date.now();document.body.appendChild(s2);};document.body.appendChild(s1);})();";
             const bookmarkletUrl = 'javascript:' + encodeURIComponent(loaderCode);
             const link = document.getElementById('link-bookmarklet');
             if (link) link.href = bookmarkletUrl;
             return bookmarkletUrl;
-          };
+          }
 
-          window.guardarCambiosF9 = function() {
+          document.querySelectorAll('#tabAutollenadoF9 .tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+              tabActual = this.dataset.f9Tab;
+              document.querySelectorAll('#tabAutollenadoF9 .tab-btn').forEach(b => b.classList.remove('active'));
+              this.classList.add('active');
+              renderizarEditorF9();
+            });
+          });
+
+          document.getElementById('btnGuardarF9')?.addEventListener('click', () => {
             localStorage.setItem('F9_CUSTOM_DATA', JSON.stringify(datosEditados));
-            window.actualizarBookmarkletF9();
+            actualizarBookmarkletF9();
             alert('✅ ¡Cambios guardados! Arrastra nuevamente el botón azul "⚡ Autollenado F9" a tu barra de marcadores.');
-          };
+          });
 
-          window.restaurarOriginalF9 = function() {
+          document.getElementById('btnResetF9')?.addEventListener('click', () => {
             if (confirm('¿Seguro que deseas volver a los textos originales de fábrica?')) {
               localStorage.removeItem('F9_CUSTOM_DATA');
               datosEditados = JSON.parse(JSON.stringify(fallbackF9));
-              window.renderizarEditorF9();
-              window.actualizarBookmarkletF9();
+              renderizarEditorF9();
+              actualizarBookmarkletF9();
               alert('🔄 Valores originales restaurados.');
             }
-          };
+          });
 
-          window.copiarCodigoF9 = function() {
-            const url = window.actualizarBookmarkletF9();
+          document.getElementById('btnCopiarF9')?.addEventListener('click', () => {
+            const url = actualizarBookmarkletF9();
             navigator.clipboard.writeText(url).then(() => {
               alert('¡Código actualizado copiado! Pégalo en la URL de tu marcador.');
             });
-          };
+          });
 
-          window.renderizarEditorF9();
-          window.actualizarBookmarkletF9();
+          renderizarEditorF9();
+          actualizarBookmarkletF9();
         })();
       </script>
     </section>
 
+
   </div>
 
-     <script src="https://jsdelivr.net"></script>
+     <script src="https://jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
