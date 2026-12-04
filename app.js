@@ -1156,22 +1156,97 @@ async function calcularYTrazarRuta() {
 }
 
 async function capturarMapaParaCanvasRuta() {
+  if (!mapaRuta) return;
   const mapEl = document.getElementById("mapaRutaLeaflet");
-  if (!mapEl || typeof html2canvas === "undefined") return;
+  if (!mapEl) return;
 
-  try {
-    const captured = await html2canvas(mapEl, {
-      useCORS: true,
-      allowTaint: true,
-      logging: false,
-      scale: 1.5
-    });
-    imagenMapaBase = captured;
-    dibujarCanvasRutaFinal();
-  } catch (_) {
-    dibujarCanvasRutaFinal();
+  const w = mapEl.clientWidth || 500;
+  const h = mapEl.clientHeight || 390;
+  const offCanvas = document.createElement("canvas");
+  offCanvas.width = w;
+  offCanvas.height = h;
+  const octx = offCanvas.getContext("2d");
+
+  octx.fillStyle = "#e5e7eb";
+  octx.fillRect(0, 0, w, h);
+
+  const zoom = Math.round(mapaRuta.getZoom());
+  const bounds = mapaRuta.getPixelBounds();
+  const tileSize = 256;
+
+  const minTileX = Math.floor(bounds.min.x / tileSize);
+  const maxTileX = Math.floor(bounds.max.x / tileSize);
+  const minTileY = Math.floor(bounds.min.y / tileSize);
+  const maxTileY = Math.floor(bounds.max.y / tileSize);
+  const maxIndex = Math.pow(2, zoom);
+
+  const promesas = [];
+  for (let tx = minTileX; tx <= maxTileX; tx++) {
+    for (let ty = minTileY; ty <= maxTileY; ty++) {
+      if (ty < 0 || ty >= maxIndex) continue;
+      const normX = ((tx % maxIndex) + maxIndex) % maxIndex;
+      const drawX = tx * tileSize - bounds.min.x;
+      const drawY = ty * tileSize - bounds.min.y;
+
+      promesas.push(
+        new Promise((resolve) => {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => {
+            octx.drawImage(img, drawX, drawY, tileSize, tileSize);
+            resolve();
+          };
+          img.onerror = () => resolve();
+          img.src = `https://openstreetmap.org{zoom}/${normX}/${ty}.png`;
+        })
+      );
+    }
   }
+
+  await Promise.all(promesas);
+
+  // Dibujar línea azul de la ruta sobre el mapa capturado
+  if (capaRutaLinea) {
+    const latlngs = capaRutaLinea.getLatLngs();
+    if (latlngs.length > 1) {
+      octx.save();
+      octx.strokeStyle = "#2563eb";
+      octx.lineWidth = 6;
+      octx.lineJoin = "round";
+      octx.lineCap = "round";
+      octx.beginPath();
+      latlngs.forEach((ll, idx) => {
+        const pt = mapaRuta.latLngToContainerPoint(ll);
+        if (idx === 0) octx.moveTo(pt.x, pt.y);
+        else octx.lineTo(pt.x, pt.y);
+      });
+      octx.stroke();
+      octx.restore();
+    }
+  }
+
+  // Dibujar marcadores de Custodio (azul) y Estación (rojo)
+  const dibujarPin = (marker, color) => {
+    if (!marker) return;
+    const pt = mapaRuta.latLngToContainerPoint(marker.getLatLng());
+    octx.save();
+    octx.beginPath();
+    octx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
+    octx.fillStyle = color;
+    octx.fill();
+    octx.lineWidth = 3;
+    octx.strokeStyle = "#ffffff";
+    octx.stroke();
+    octx.restore();
+  };
+
+  dibujarPin(marcadorCustodio, "#1d4ed8");
+  dibujarPin(marcadorEstacion, "#dc2626");
+
+  imagenMapaBase = offCanvas;
+  dibujarCanvasRutaFinal();
 }
+
 function envolverTextoCanvas(ctx, texto, maxWidth) {
   const palabras = texto.split(/\s+/);
   const lineas = [];
@@ -1552,7 +1627,7 @@ document.getElementById("btnResetTodo")?.addEventListener("click", () => {
 
 restaurarEstadoLocal();
 actualizarCamposTorre();
-dibujarTodo();
+dibujarSpat();
 
 const inpTab7 = document.querySelector("#tabDiagramaTablero #siteName");
 const inpGlobalSitio = document.getElementById("sitio");
