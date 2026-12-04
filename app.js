@@ -1183,8 +1183,7 @@ async function capturarMapaParaCanvasRuta() {
   const maxIndex = Math.pow(2, zoom);
 
   // Servidor con CORS abierto (Access-Control-Allow-Origin: *)
-  const hostTile = "https://" + "https://cartocdn.com";
-
+  const hostTile = "https://cartocdn.com";
   const promesas = [];
   for (let tx = minTileX; tx <= maxTileX; tx++) {
     for (let ty = minTileY; ty <= maxTileY; ty++) {
@@ -1575,7 +1574,7 @@ document.getElementById("btnRedibujarRuta")?.addEventListener("click", capturarM
 document.getElementById("btnAbrirGoogleMaps")?.addEventListener("click", () => {
   const orig = encodeURIComponent(document.getElementById("rutaOrigen")?.value || "");
   const dest = encodeURIComponent(document.getElementById("rutaDestino")?.value || "");
-  const baseGmaps = "https://" + "https://google.com";
+  const baseGmaps = "https://google.com";
   window.open(baseGmaps + orig + "&destination=" + dest + "&travelmode=driving", "_blank", "noopener,noreferrer");
 });
 document.getElementById("btnDescargarRuta")?.addEventListener("click", () => {
