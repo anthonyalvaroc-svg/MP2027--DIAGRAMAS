@@ -774,3 +774,28 @@ body.dark-mode #tabAutollenadoF9 .contenedor { background: #1e293b; border-color
 body.dark-mode #tabAutollenadoF9 .paso,
 body.dark-mode #tabAutollenadoF9 .zona-arrastre,
 body.dark-mode #tabAutollenadoF9 .fila-edit { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+
+
+#tabEquipos { background: transparent; padding: 0; }
+body.dark-mode #tabEquipos { background: #0f172a; padding: 12px; border-radius: 10px; }
+
+/* Pestaña 6 adaptable a Modo Claro / Oscuro */
+body:not(.dark-mode) #tabPanoramico360 {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #cbd5e1;
+  --text: #1e293b;
+}
+body:not(.dark-mode) #tabPanoramico360 h2,
+body:not(.dark-mode) #tabPanoramico360 label,
+body:not(.dark-mode) #tabPanoramico360 input[type="file"] {
+  color: #1e293b;
+}
+body:not(.dark-mode) #tabPanoramico360 input[type="number"],
+body:not(.dark-mode) #tabPanoramico360 input[type="text"],
+body:not(.dark-mode) #tabPanoramico360 select {
+  background: #ffffff;
+  color: #111827;
+  border-color: #cbd5e1;
+}
+
