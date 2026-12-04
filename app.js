@@ -1197,7 +1197,9 @@ async function capturarMapaParaCanvasRuta() {
             resolve();
           };
           img.onerror = () => resolve();
-          img.src = `https://arcgisonline.com{zoom}/${ty}/${normX}`;
+          const baseArc = "https://" + "https://arcgisonline.com";
+          img.src = baseArc + zoom + "/" + ty + "/" + normX;
+
         })
       );
     }
