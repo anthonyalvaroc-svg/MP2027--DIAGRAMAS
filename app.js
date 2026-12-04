@@ -1160,14 +1160,14 @@ async function capturarMapaParaCanvasRuta() {
   const mapEl = document.getElementById("mapaRutaLeaflet");
   if (!mapEl) return;
 
-  const w = mapEl.clientWidth || 500;
-  const h = mapEl.clientHeight || 390;
+  const w = mapEl.clientWidth || 600;
+  const h = mapEl.clientHeight || 420;
   const offCanvas = document.createElement("canvas");
   offCanvas.width = w;
   offCanvas.height = h;
   const octx = offCanvas.getContext("2d");
 
-  octx.fillStyle = "#e5e7eb";
+  octx.fillStyle = "#e2e8f0";
   octx.fillRect(0, 0, w, h);
 
   const zoom = Math.round(mapaRuta.getZoom());
@@ -1197,7 +1197,7 @@ async function capturarMapaParaCanvasRuta() {
             resolve();
           };
           img.onerror = () => resolve();
-          img.src = `https://cartocdn.com{zoom}/${normX}/${ty}.png`;
+          img.src = `https://arcgisonline.com{zoom}/${ty}/${normX}`;
         })
       );
     }
@@ -1205,7 +1205,6 @@ async function capturarMapaParaCanvasRuta() {
 
   await Promise.all(promesas);
 
-  // Dibujar línea azul de la ruta sobre el mapa capturado
   if (capaRutaLinea) {
     const latlngs = capaRutaLinea.getLatLngs();
     if (latlngs.length > 1) {
@@ -1225,7 +1224,6 @@ async function capturarMapaParaCanvasRuta() {
     }
   }
 
-  // Dibujar marcadores de Custodio (azul) y Estación (rojo)
   const dibujarPin = (marker, color) => {
     if (!marker) return;
     const pt = mapaRuta.latLngToContainerPoint(marker.getLatLng());
@@ -1300,21 +1298,21 @@ function dibujarCanvasRutaFinal() {
   ctx.lineTo(tx, ty + 6);
   ctx.stroke();
 
-  const radio = 22;
-  ctx.fillStyle = "rgba(255, 255, 255, 0.30)";
+    const radio = 22;
+  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
   ctx.beginPath();
   ctx.roundRect(bx, by, bw, bh, radio);
   ctx.fill();
 
-  ctx.strokeStyle = "#ef1d1d";
-  ctx.lineWidth = 5;
+  ctx.strokeStyle = "rgba(239, 29, 29, 0.85)";
+  ctx.lineWidth = 4;
   ctx.stroke();
 
   const textoDetalle = (document.getElementById("rutaDetalleTexto")?.value || "SACAR LLAVES EN...").toUpperCase();
-  const padInterno = 22;
+  const padInterno = 20;
   const maxTextW = bw - padInterno * 2;
-  const fontSize = 21;
-  const lineHeight = 28;
+  const fontSize = 20;
+  const lineHeight = 26;
 
   ctx.font = `bold ${fontSize}px Arial, Helvetica, sans-serif`;
   ctx.textAlign = "left";
@@ -1326,14 +1324,15 @@ function dibujarCanvasRutaFinal() {
   lineas.forEach((linea) => {
     if (curY + lineHeight > by + bh - 12) return;
     ctx.lineJoin = "round";
-    ctx.lineWidth = 3.5;
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
     ctx.strokeText(linea, bx + padInterno, curY);
 
-    ctx.fillStyle = "#ef1d1d";
+    ctx.fillStyle = "rgba(239, 29, 29, 0.82)";
     ctx.fillText(linea, bx + padInterno, curY);
     curY += lineHeight;
   });
+
 
   ctx.restore();
 }
