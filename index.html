@@ -289,6 +289,7 @@
         <canvas id="canvasTorre" width="900" height="1120"></canvas>
       </div>
     </section>
+
     <!-- PESTAÑA 4: ESQUEMA DE EQUIPOS EN TORRE (NUEVO EDITOR INTERACTIVO) -->
     <section id="tabEquipos" class="tab-panel" role="tabpanel" hidden>
       <style>
@@ -502,7 +503,7 @@
             seccionTab.classList.toggle('oscuro', esOscuro);
            localStorage.setItem('f10_tema_oscuro', esOscuro ? '1' : '0');
           }
-          btnTema.addEventListener('click', () => aplicarTema(!seccionTab.classList.contains('oscuro')));
+          if (btnTema) btnTema.addEventListener('click', () => aplicarTema(!seccionTab.classList.contains('oscuro')));
           if (localStorage.getItem('f10_tema_oscuro') === '1') aplicarTema(true);
 
           let imagenBase = null, equiposCrudos = [], equipos = [], etiquetas = [], ladoManual = null;
