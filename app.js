@@ -1,4 +1,4 @@
-const FONT_SIZE_RELLENO = 16;
+﻿const FONT_SIZE_RELLENO = 16;
 const STORAGE_KEY = "esquemas_tecnicos_estado_v4";
 
 function setFuenteRelleno(ctx, color = "#111827", align = "center", baseline = "middle", size = FONT_SIZE_RELLENO) {
@@ -1100,11 +1100,10 @@ function inicializarMapaRuta() {
   }).setView([-12.06, -77.04], 12);
 
   // Servidor rápido con soporte CORS nativo
-  const tileUrl = "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png";
-  L.tileLayer(tileUrl, {
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
-    crossOrigin: "anonymous",
-    maxZoom: 19
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    crossOrigin: true,
+    attribution: "&copy; OpenStreetMap contributors"
   }).addTo(mapaRuta);
 
   mapaRuta.on("moveend zoomend", () => {
@@ -1166,8 +1165,7 @@ async function capturarMapaParaCanvasRuta() {
   const minTileY = Math.floor(topLeftPx.y / tileSize);
   const maxTileY = Math.floor((topLeftPx.y + h) / tileSize);
   const maxIndex = Math.pow(2, zoom);
-
-  const hostTile = "https://basemaps.cartocdn.com/rastertiles/voyager/";
+  const hostTile = "https://tile.openstreetmap.org/";
   const promesas = [];
 
   for (let tx = minTileX; tx <= maxTileX; tx++) {
