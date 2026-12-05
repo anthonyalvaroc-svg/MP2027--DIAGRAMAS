@@ -1,4 +1,4 @@
-﻿(function(){
+(function(){
     if(document.getElementById('panel-autollenado-f9')) return;
     let cancelar = false;
     const esperar = (ms) => new Promise(res => setTimeout(res, ms));

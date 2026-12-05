@@ -1,4 +1,4 @@
-﻿const FONT_SIZE_RELLENO = 16;
+const FONT_SIZE_RELLENO = 16;
 const STORAGE_KEY = "esquemas_tecnicos_estado_v4";
 
 function setFuenteRelleno(ctx, color = "#111827", align = "center", baseline = "middle", size = FONT_SIZE_RELLENO) {
@@ -1003,6 +1003,87 @@ async function resolverUbicacionRuta(texto) {
 
   return null;
 }
+
+async function calcularYTrazarRuta() {
+  const origRaw = document.getElementById("rutaOrigen")?.value.trim() || "";
+  const destRaw = document.getElementById("rutaDestino")?.value.trim() || "";
+  const detalleInput = document.getElementById("rutaDetalleTexto");
+
+  if (!origRaw || !destRaw) {
+    setAviso("avisoRuta", "Ingresa tanto el punto de origen (custodio/referencia) como el destino (sitio).", "error");
+    return;
+  }
+
+  setAviso("avisoRuta", "Calculando ruta y geocodificando puntos...", "warning");
+  inicializarMapaRuta();
+
+  try {
+    const [origGeo, destGeo] = await Promise.all([
+      resolverUbicacionRuta(origRaw),
+      resolverUbicacionRuta(destRaw)
+    ]);
+
+    if (!origGeo || !destGeo) {
+      setAviso("avisoRuta", "No se pudo ubicar uno de los puntos. Verifica las coordenadas o el nombre del lugar.", "error");
+      return;
+    }
+
+    if (capaRutaLinea) { mapaRuta.removeLayer(capaRutaLinea); capaRutaLinea = null; }
+    if (marcadorCustodio) { mapaRuta.removeLayer(marcadorCustodio); marcadorCustodio = null; }
+    if (marcadorEstacion) { mapaRuta.removeLayer(marcadorEstacion); marcadorEstacion = null; }
+
+    marcadorCustodio = L.circleMarker([origGeo.lat, origGeo.lon], {
+      radius: 8, color: "#1d4ed8", fillColor: "#3b82f6", fillOpacity: 0.95, weight: 2
+    }).addTo(mapaRuta).bindPopup("Origen: " + origGeo.nombreCorto);
+
+    marcadorEstacion = L.circleMarker([destGeo.lat, destGeo.lon], {
+      radius: 9, color: "#b91c1c", fillColor: "#ef4444", fillOpacity: 0.95, weight: 2
+    }).addTo(mapaRuta).bindPopup("Destino: " + destGeo.nombreCorto);
+
+    let coordsRuta = [[origGeo.lat, origGeo.lon], [destGeo.lat, destGeo.lon]];
+    let distanciaKm = null;
+    let duracionMin = null;
+
+    try {
+      const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origGeo.lon},${origGeo.lat};${destGeo.lon},${destGeo.lat}?overview=full&geometries=geojson`;
+      const respOsrm = await fetch(osrmUrl);
+      if (respOsrm.ok) {
+        const jsonOsrm = await respOsrm.json();
+        if (jsonOsrm.routes && jsonOsrm.routes.length > 0) {
+          const r0 = jsonOsrm.routes[0];
+          coordsRuta = r0.geometry.coordinates.map((c) => [c[1], c[0]]);
+          distanciaKm = (r0.distance / 1000).toFixed(1);
+          duracionMin = Math.round(r0.duration / 60);
+        }
+      }
+    } catch (_) {}
+
+    capaRutaLinea = L.polyline(coordsRuta, {
+      color: "#2563eb",
+      weight: 6,
+      opacity: 0.88,
+      lineJoin: "round"
+    }).addTo(mapaRuta);
+
+    const bounds = capaRutaLinea.getBounds().pad(0.25);
+    mapaRuta.fitBounds(bounds);
+
+    if (detalleInput && (!detalleInput.value.trim() || detalleInput.value.includes("SACAR LLAVES EN"))) {
+      const infoDist = distanciaKm ? ` (${distanciaKm} KM / ~${duracionMin} MIN)` : "";
+      detalleInput.value = `SACAR LLAVES EN ${origGeo.nombreCorto.toUpperCase()} Y DIRIGIRSE HACIA ESTACIÓN ${getSitio()}${infoDist}`;
+    }
+
+    setAviso("avisoRuta", "", "error");
+    setTimeout(() => {
+      if (mapaRuta) mapaRuta.invalidateSize();
+      capturarMapaParaCanvasRuta();
+    }, 650);
+  } catch (err) {
+    console.error(err);
+    setAviso("avisoRuta", "Error al calcular la ruta. Verifica tu conexión a internet.", "error");
+  }
+}
+
 function inicializarMapaRuta() {
   if (mapaRuta) return;
   if (typeof L === "undefined") {
@@ -1019,7 +1100,7 @@ function inicializarMapaRuta() {
   }).setView([-12.06, -77.04], 12);
 
   // Servidor rápido con soporte CORS nativo
-  const tileUrl = ["https://", "https://cartocdn.com", "/rastertiles/voyager/{z}/{x}/{y}.png"].join("");
+  const tileUrl = "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png";
   L.tileLayer(tileUrl, {
     attribution: "&copy; OpenStreetMap &copy; CARTO",
     crossOrigin: "anonymous",
@@ -1086,7 +1167,7 @@ async function capturarMapaParaCanvasRuta() {
   const maxTileY = Math.floor((topLeftPx.y + h) / tileSize);
   const maxIndex = Math.pow(2, zoom);
 
-  const hostTile = ["https://", "https://cartocdn.com", "/rastertiles/voyager/"].join("");
+  const hostTile = "https://basemaps.cartocdn.com/rastertiles/voyager/";
   const promesas = [];
 
   for (let tx = minTileX; tx <= maxTileX; tx++) {
@@ -1377,7 +1458,7 @@ allInputs.forEach((id) => {
     guardarEstadoLocal();
 
     if (id === "sitio") {
-      const inpTab7 = document.querySelector("#tabDiagramaTablero #siteName");
+      const inpTab7 = document.querySelector("#tabDiagramaTablero #siteNameTablero");
       if (inpTab7) {
         inpTab7.value = getSitio();
         if (typeof window.draw === "function") window.draw();
@@ -1460,7 +1541,7 @@ document.getElementById("btnRedibujarRuta")?.addEventListener("click", capturarM
 document.getElementById("btnAbrirGoogleMaps")?.addEventListener("click", () => {
   const orig = encodeURIComponent(document.getElementById("rutaOrigen")?.value || "");
   const dest = encodeURIComponent(document.getElementById("rutaDestino")?.value || "");
-  const baseGmaps = "https://google.com";
+  const baseGmaps = "https://www.google.com/maps/dir/?api=1&origin=";
   window.open(baseGmaps + orig + "&destination=" + dest + "&travelmode=driving", "_blank", "noopener,noreferrer");
 });
 document.getElementById("btnDescargarRuta")?.addEventListener("click", () => {
@@ -1519,7 +1600,7 @@ restaurarEstadoLocal();
 actualizarCamposTorre();
 dibujarSpat();
 
-const inpTab7 = document.querySelector("#tabDiagramaTablero #siteName");
+const inpTab7 = document.querySelector("#tabDiagramaTablero #siteNameTablero");
 const inpGlobalSitio = document.getElementById("sitio");
 if (inpTab7 && inpGlobalSitio) {
   inpTab7.value = getSitio();

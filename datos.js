@@ -1,4 +1,4 @@
-﻿const FORMATOS_F9 = {
+const FORMATOS_F9 = {
     monopolo: [
         {t:'F',o:'OK',c:'BUEN ESTADO'},{t:'F',o:'OK',c:'BUEN ESTADO MATERIAL CONCRETO'},{t:'F',o:'OK',c:'BUEN ESTADO MATERIAL CONCRETO'},{t:'F',o:'OK',c:'BUEN ESTADO'},
         {t:'X'},{t:'X'},{t:'F',o:'OK',c:'BUEN ESTADO'},{t:'F',o:'OK',c:'BUEN ESTADO'},{t:'F',o:'OK',c:'BUEN ESTADO'},{t:'F',o:'OK',c:'BUEN ESTADO'},{t:'F',o:'OK',c:'BUEN ESTADO'},

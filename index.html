@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -6,6 +6,9 @@
   <title>Generador de Esquemas Técnicos ATP (8 Módulos)</title>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet" />
 </head>
 <body>
   <div class="container">
@@ -497,9 +500,7 @@
 
           function aplicarTema(esOscuro) {
             seccionTab.classList.toggle('oscuro', esOscuro);
-           if (localStorage.getItem('f10_tema_oscuro') === '1') {
- 	   seccionTab.classList.add('oscuro');
-          }
+           localStorage.setItem('f10_tema_oscuro', esOscuro ? '1' : '0');
           }
           btnTema.addEventListener('click', () => aplicarTema(!seccionTab.classList.contains('oscuro')));
           if (localStorage.getItem('f10_tema_oscuro') === '1') aplicarTema(true);
@@ -1481,7 +1482,6 @@
 
     <!-- PESTAÑA 7: DIAGRAMA TABLERO -->
     <section id="tabDiagramaTablero" class="tab-panel" role="tabpanel" hidden>
-      <link href="https://googleapis.com" rel="stylesheet">
       <style>
         #tabDiagramaTablero {
           --primary: #0f4c81; --bg: #eef2f6; --card: #ffffff; --border: #cbd5e1; --text: #1e293b;
@@ -1569,7 +1569,7 @@
           <h2>2. Fuente / Acometida y Medidor</h2>
           <div class="box">
             <div class="g2">
-              <div><label>Nombre del Site</label><input type="text" id="siteName" value="CORA CORA" oninput="draw()"></div>
+              <div><label>Nombre del Site</label><input type="text" id="siteNameTablero" value="CORA CORA" oninput="draw()"></div>
               <div><label>Propietario / Operador</label><input type="text" id="owner" value="TU" oninput="draw()"></div>
             </div>
             <div style="margin-top:6px;">
@@ -1832,7 +1832,7 @@
             for (let y = 0; y < canvas.height; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
           }
 
-          const site = $t7('#siteName').value.toUpperCase();
+          const site = $t7('#siteNameTablero').value.toUpperCase();
           const owner = $t7('#owner').value;
           const sourceType = $t7('#sourceType').value;
           const serial = $t7('#serial').value;
@@ -1918,7 +1918,7 @@
         };
 
         window.downloadPNG = function() {
-          const site = ($t7('#siteName').value || 'SITE').trim().replace(/\s+/g, '_');
+          const site = ($t7('#siteNameTablero').value || 'SITE').trim().replace(/\s+/g, '_');
           const a = document.createElement('a');
           a.download = `Diagrama_Unifilar_${site}.png`;
           a.href = canvas.toDataURL('image/png');
@@ -1929,6 +1929,7 @@
         document.fonts.ready.then(() => window.draw());
       })();
       </script>
+    </section>
 
     <!-- PESTAÑA 8: AUTOLLENADO F9 -->
 
@@ -1981,7 +1982,7 @@
         </div>
       </div>
 
-      <script src="datos.js" defer></script>
+      <script src="datos.js"></script>
       <script>
         (function() {
           const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
@@ -2063,9 +2064,15 @@
 
           document.getElementById('btnCopiarF9')?.addEventListener('click', () => {
             const url = actualizarBookmarkletF9();
-            navigator.clipboard.writeText(url).then(() => {
-              alert('¡Código actualizado copiado! Pégalo en la URL de tu marcador.');
-            });
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(url).then(() => {
+                alert('¡Código actualizado copiado! Pégalo en la URL de tu marcador.');
+              }).catch(() => {
+                prompt('Copia manualmente este código (Ctrl+C):', url);
+              });
+            } else {
+              prompt('Copia manualmente este código (Ctrl+C):', url);
+            }
           });
 
           renderizarEditorF9();
@@ -2078,7 +2085,8 @@
   </div>
      <script src="app.js"></script>
      <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-     <script src="https://jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dom-to-image-more@3.4.5/dist/dom-to-image-more.min.js" crossorigin="anonymous"></script>
      
   
 </body>
