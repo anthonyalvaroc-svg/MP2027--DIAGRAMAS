@@ -1044,8 +1044,10 @@ async function calcularYTrazarRuta() {
     let distanciaKm = null;
     let duracionMin = null;
 
+        let pasosTexto = "";
+
     try {
-      const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origGeo.lon},${origGeo.lat};${destGeo.lon},${destGeo.lat}?overview=full&geometries=geojson`;
+      const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origGeo.lon},${origGeo.lat};${destGeo.lon},${destGeo.lat}?overview=full&geometries=geojson&steps=true`;
       const respOsrm = await fetch(osrmUrl);
       if (respOsrm.ok) {
         const jsonOsrm = await respOsrm.json();
@@ -1054,9 +1056,24 @@ async function calcularYTrazarRuta() {
           coordsRuta = r0.geometry.coordinates.map((c) => [c[1], c[0]]);
           distanciaKm = (r0.distance / 1000).toFixed(1);
           duracionMin = Math.round(r0.duration / 60);
+
+          // Extraer nombres de calles, avenidas y carreteras del recorrido
+          if (r0.legs && r0.legs[0] && r0.legs[0].steps) {
+            const vias = [];
+            r0.legs[0].steps.forEach((step) => {
+              const nombreVia = (step.name || step.ref || "").trim();
+              if (nombreVia && !vias.includes(nombreVia.toUpperCase())) {
+                vias.push(nombreVia.toUpperCase());
+              }
+            });
+            if (vias.length > 0) {
+              pasosTexto = ` TOMANDO ${vias.join(" -> ")},`;
+            }
+          }
         }
       }
     } catch (_) {}
+
 
     capaRutaLinea = L.polyline(coordsRuta, {
       color: "#2563eb",
@@ -1068,9 +1085,9 @@ async function calcularYTrazarRuta() {
     const bounds = capaRutaLinea.getBounds().pad(0.25);
     mapaRuta.fitBounds(bounds);
 
-    if (detalleInput && (!detalleInput.value.trim() || detalleInput.value.includes("SACAR LLAVES EN"))) {
+        if (detalleInput && (!detalleInput.value.trim() || detalleInput.value.includes("SACAR LLAVES EN"))) {
       const infoDist = distanciaKm ? ` (${distanciaKm} KM / ~${duracionMin} MIN)` : "";
-      detalleInput.value = `SACAR LLAVES EN ${origGeo.nombreCorto.toUpperCase()} Y DIRIGIRSE HACIA ESTACIÓN ${getSitio()}${infoDist}`;
+      detalleInput.value = `SACAR LLAVES EN ${origGeo.nombreCorto.toUpperCase()},${pasosTexto} HASTA LLEGAR A ESTACIÓN ${getSitio()}${infoDist}`;
     }
 
     setAviso("avisoRuta", "", "error");
