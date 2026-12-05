@@ -1043,8 +1043,8 @@ async function calcularYTrazarRuta() {
     let coordsRuta = [[origGeo.lat, origGeo.lon], [destGeo.lat, destGeo.lon]];
     let distanciaKm = null;
     let duracionMin = null;
-
-       let pasosTexto = "";
+    let pasosTexto = "";
+    let giroLlegada = "";
 
     try {
       const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origGeo.lon},${origGeo.lat};${destGeo.lon},${destGeo.lat}?overview=full&geometries=geojson&steps=true`;
@@ -1058,37 +1058,71 @@ async function calcularYTrazarRuta() {
           duracionMin = Math.round(r0.duration / 60);
 
           if (r0.legs && r0.legs[0] && r0.legs[0].steps) {
-            const viasPrincipales = [];
+            const tramosAgrupados = [];
+
             r0.legs[0].steps.forEach((step) => {
               const nombre = (step.name || "").trim().toUpperCase();
-              // Filtrar solo avenidas, carreteras, óvalos, plazas o vías principales de tramos largos (> 300m)
-              const esPrincipal = /^(AV\.|AVENIDA|CARRETERA|PANAMERICANA|VÍA|VIA|AUTOPISTA|ÓVALO|OVALO|PLAZA|PARQUE|PUENTE|PASEO|MALECÓN|MALECON)/i.test(nombre);
-              if (nombre && (esPrincipal || step.distance > 400) && !viasPrincipales.includes(nombre)) {
-                viasPrincipales.push(nombre);
+              if (!nombre) return;
+              const ultimo = tramosAgrupados[tramosAgrupados.length - 1];
+              if (ultimo && ultimo.nombre === nombre) {
+                ultimo.duracion += step.duration || 0;
+                ultimo.distancia += step.distance || 0;
+              } else {
+                tramosAgrupados.push({
+                  nombre,
+                  duracion: step.duration || 0,
+                  distancia: step.distance || 0
+                });
               }
             });
 
-            // Quedarse máximo con las 3 vías más importantes (inicio, tramo medio y llegada)
-            let seleccionadas = [];
-            if (viasPrincipales.length <= 3) {
-              seleccionadas = viasPrincipales;
+            const principales = tramosAgrupados.filter((t) => {
+              const esViaImportante = /^(AV\.|AVENIDA|CARRETERA|PANAMERICANA|VÍA|VIA|AUTOPISTA|ÓVALO|OVALO|PLAZA|PARQUE|PUENTE|PASEO|MALECÓN|MALECON)/i.test(t.nombre);
+              return esViaImportante || t.duracion >= 60 || t.distancia >= 400;
+            });
+
+            let clave = [];
+            if (principales.length <= 3) {
+              clave = principales;
             } else {
-              seleccionadas = [
-                viasPrincipales[0],
-                viasPrincipales[Math.floor(viasPrincipales.length / 2)],
-                viasPrincipales[viasPrincipales.length - 1]
+              clave = [
+                principales[0],
+                principales[Math.floor(principales.length / 2)],
+                principales[principales.length - 1]
               ];
             }
 
-            if (seleccionadas.length > 0) {
-              pasosTexto = ` POR ${seleccionadas.join(", LUEGO ")},`;
+            const frasesTramos = clave.map((t, idx) => {
+              const mins = Math.max(1, Math.round(t.duracion / 60));
+              if (idx === 0) {
+                return `TOMAR ${t.nombre} (UNOS ${mins} MIN)`;
+              } else if (idx === 1) {
+                return `LUEGO CONTINUAR POR ${t.nombre} DURANTE APROX. ${mins} MIN`;
+              } else {
+                return `Y SEGUIR POR ${t.nombre} (${mins} MIN MÁS)`;
+              }
+            });
+
+            if (frasesTramos.length > 0) {
+              pasosTexto = ` Y ${frasesTramos.join(", ")}`;
+            }
+
+            const pasos = r0.legs[0].steps;
+            for (let i = pasos.length - 1; i >= Math.max(0, pasos.length - 3); i--) {
+              const mod = pasos[i].maneuver?.modifier || "";
+              if (mod.includes("right")) {
+                giroLlegada = " GIRANDO HACIA LA DERECHA";
+                break;
+              } else if (mod.includes("left")) {
+                giroLlegada = " GIRANDO HACIA LA IZQUIERDA";
+                break;
+              }
             }
           }
         }
       }
     } catch (_) {}
 
-    // Buscar una referencia cercana al sitio (paradero, parque, colegio, plaza, etc.)
     let refCercana = "";
     try {
       const revUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${destGeo.lat}&lon=${destGeo.lon}&zoom=17&addressdetails=1`;
@@ -1096,28 +1130,33 @@ async function calcularYTrazarRuta() {
       if (respRev.ok) {
         const jsonRev = await respRev.json();
         const addr = jsonRev.address || {};
-        const ref = addr.amenity || addr.suburb || addr.neighbourhood || addr.road || "";
+        const ref = addr.amenity || addr.suburb || addr.neighbourhood || addr.quarter || "";
         if (ref) {
           refCercana = ` (CERCA A ${ref.toUpperCase()})`;
         }
       }
     } catch (_) {}
 
-        // NO pongas "const detalleInput = ..." aquí porque ya está declarado arriba
-    if (detalleInput && (!detalleInput.value.trim() || detalleInput.value.includes("SACAR LLAVES EN") || detalleInput.value.includes("RECOGER LLAVES EN"))) {
-      let textoTiempo = "";
-      if (duracionMin) {
-        if (duracionMin >= 60) {
-          const hrs = Math.floor(duracionMin / 60);
-          const mins = duracionMin % 60;
-          textoTiempo = ` EN UN TIEMPO APROXIMADO DE ${hrs} H ${mins > 0 ? mins + " MIN" : ""}`.trim();
-        } else {
-          textoTiempo = ` EN UN TIEMPO APROXIMADO DE ${duracionMin} MIN`;
-        }
-      }
-      detalleInput.value = `RECOGER LLAVES EN ${origGeo.nombreCorto.toUpperCase()} Y DIRIGIRSE${pasosTexto} HASTA LLEGAR A ESTACIÓN ${getSitio()}${refCercana}${textoTiempo}.`;
-    }
+    if (detalleInput && (!detalleInput.value.trim() || detalleInput.value.includes("SACAR LLAVES EN") || detalleInput.value.includes("RECOGER LLAVES EN") || detalleInput.value.includes("TIEMPO TOTAL"))) {
+      let textoTiempoTotal = "";
+      if (duracionMin !== null) {
+        const totalConTolerancia = duracionMin + 20;
+        const hrs = Math.floor(totalConTolerancia / 60);
+        const mins = totalConTolerancia % 60;
 
+        let parteTiempo = "";
+        if (hrs > 0 && mins > 0) {
+          parteTiempo = `${hrs} ${hrs === 1 ? "HORA" : "HORAS"} Y ${mins} MINUTOS`;
+        } else if (hrs > 0) {
+          parteTiempo = `${hrs} ${hrs === 1 ? "HORA" : "HORAS"}`;
+        } else {
+          parteTiempo = `${mins} MINUTOS`;
+        }
+
+        textoTiempoTotal = ` TIEMPO TOTAL ${parteTiempo} DEL CUSTODIO HASTA LA ESTACIÓN.`;
+      }
+      detalleInput.value = `RECOGER LLAVES EN ${origGeo.nombreCorto.toUpperCase()}${pasosTexto}${giroLlegada} HASTA LLEGAR A ESTACIÓN ${getSitio()}${refCercana}.${textoTiempoTotal}`;
+    }
 
     capaRutaLinea = L.polyline(coordsRuta, {
       color: "#2563eb",
@@ -1127,6 +1166,10 @@ async function calcularYTrazarRuta() {
     }).addTo(mapaRuta);
 
     const bounds = capaRutaLinea.getBounds().pad(0.25);
+
+
+       
+
     mapaRuta.fitBounds(bounds);
 
     setAviso("avisoRuta", "", "error");
@@ -1306,26 +1349,40 @@ function dibujarCanvasRutaFinal() {
     ctx.textAlign = "center";
     ctx.fillText("Presiona 'Trazar Ruta y Generar Texto' para cargar el mapa", canvas.width / 2, canvas.height / 2);
   }
-
   const bx = estadoCuadroRuta.boxX * canvas.width;
   const by = estadoCuadroRuta.boxY * canvas.height;
   const bw = estadoCuadroRuta.boxW * canvas.width;
-  const bh = estadoCuadroRuta.boxH * canvas.height;
   const tx = estadoCuadroRuta.targetX * canvas.width;
   const ty = estadoCuadroRuta.targetY * canvas.height;
 
+  const textoDetalle = (document.getElementById("rutaDetalleTexto")?.value || "SACAR LLAVES EN...").toUpperCase();
+  const padInterno = 20;
+  const maxTextW = bw - padInterno * 2;
+  const fontSize = 20;
+  const lineHeight = 26;
+
   ctx.save();
+  ctx.font = `bold ${fontSize}px Arial, Helvetica, sans-serif`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+
+  const lineas = envolverTextoCanvas(ctx, textoDetalle, maxTextW);
+  const altoCalculado = Math.max(85, lineas.length * lineHeight + padInterno * 2 - 4);
+  const bh = Math.min(altoCalculado, canvas.height - by - 16);
+
+  estadoCuadroRuta.boxH = bh / canvas.height;
+
   ctx.strokeStyle = "#ef1d1d";
   ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(bx + 12, by + 24);
+  ctx.moveTo(bx + 12, by + Math.min(24, bh * 0.25));
   ctx.lineTo(tx, ty - 6);
-  ctx.moveTo(bx + 12, by + bh - 24);
+  ctx.moveTo(bx + 12, by + bh - Math.min(24, bh * 0.25));
   ctx.lineTo(tx, ty + 6);
   ctx.stroke();
 
-    const radio = 22;
-  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+  const radio = 22;
+  ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
   ctx.beginPath();
   ctx.roundRect(bx, by, bw, bh, radio);
   ctx.fill();
@@ -1334,33 +1391,21 @@ function dibujarCanvasRutaFinal() {
   ctx.lineWidth = 4;
   ctx.stroke();
 
-  const textoDetalle = (document.getElementById("rutaDetalleTexto")?.value || "SACAR LLAVES EN...").toUpperCase();
-  const padInterno = 20;
-  const maxTextW = bw - padInterno * 2;
-  const fontSize = 20;
-  const lineHeight = 26;
-
-  ctx.font = `bold ${fontSize}px Arial, Helvetica, sans-serif`;
-  ctx.textAlign = "left";
-  ctx.textBaseline = "top";
-
-  const lineas = envolverTextoCanvas(ctx, textoDetalle, maxTextW);
   let curY = by + padInterno;
-
   lineas.forEach((linea) => {
-    if (curY + lineHeight > by + bh - 12) return;
+    if (curY + lineHeight > by + bh - 8) return;
     ctx.lineJoin = "round";
     ctx.lineWidth = 3;
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
     ctx.strokeText(linea, bx + padInterno, curY);
 
-    ctx.fillStyle = "rgba(239, 29, 29, 0.82)";
+    ctx.fillStyle = "rgba(220, 20, 20, 0.95)";
     ctx.fillText(linea, bx + padInterno, curY);
     curY += lineHeight;
   });
 
-
   ctx.restore();
+
 }
 
 (function habilitarArrastreCuadroRuta() {
