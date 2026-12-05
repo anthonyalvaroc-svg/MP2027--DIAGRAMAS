@@ -1047,7 +1047,7 @@ async function calcularYTrazarRuta() {
        let pasosTexto = "";
 
     try {
-      const osrmUrl = `https://project-osrm.org{origGeo.lon},${origGeo.lat};${destGeo.lon},${destGeo.lat}?overview=full&geometries=geojson&steps=true`;
+      const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origGeo.lon},${origGeo.lat};${destGeo.lon},${destGeo.lat}?overview=full&geometries=geojson&steps=true`;
       const respOsrm = await fetch(osrmUrl);
       if (respOsrm.ok) {
         const jsonOsrm = await respOsrm.json();
@@ -1091,7 +1091,7 @@ async function calcularYTrazarRuta() {
     // Buscar una referencia cercana al sitio (paradero, parque, colegio, plaza, etc.)
     let refCercana = "";
     try {
-      const revUrl = `https://openstreetmap.org{destLat}&lon=${destLon}&zoom=17&addressdetails=1`;
+      const revUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${destGeo.lat}&lon=${destGeo.lon}&zoom=17&addressdetails=1`;
       const respRev = await fetch(revUrl, { headers: { "Accept-Language": "es" } });
       if (respRev.ok) {
         const jsonRev = await respRev.json();
@@ -1103,8 +1103,8 @@ async function calcularYTrazarRuta() {
       }
     } catch (_) {}
 
-    const detalleInput = document.getElementById("rutaDetalle");
-    if (detalleInput && (!detalleInput.value.trim() || detalleInput.value.includes("SACAR LLAVES EN"))) {
+        // NO pongas "const detalleInput = ..." aquí porque ya está declarado arriba
+    if (detalleInput && (!detalleInput.value.trim() || detalleInput.value.includes("SACAR LLAVES EN") || detalleInput.value.includes("RECOGER LLAVES EN"))) {
       let textoTiempo = "";
       if (duracionMin) {
         if (duracionMin >= 60) {
@@ -1118,6 +1118,7 @@ async function calcularYTrazarRuta() {
       detalleInput.value = `RECOGER LLAVES EN ${origGeo.nombreCorto.toUpperCase()} Y DIRIGIRSE${pasosTexto} HASTA LLEGAR A ESTACIÓN ${getSitio()}${refCercana}${textoTiempo}.`;
     }
 
+
     capaRutaLinea = L.polyline(coordsRuta, {
       color: "#2563eb",
       weight: 6,
@@ -1127,11 +1128,6 @@ async function calcularYTrazarRuta() {
 
     const bounds = capaRutaLinea.getBounds().pad(0.25);
     mapaRuta.fitBounds(bounds);
-
-        if (detalleInput && (!detalleInput.value.trim() || detalleInput.value.includes("SACAR LLAVES EN"))) {
-      const infoDist = distanciaKm ? ` (${distanciaKm} KM / ~${duracionMin} MIN)` : "";
-      detalleInput.value = `SACAR LLAVES EN ${origGeo.nombreCorto.toUpperCase()},${pasosTexto} HASTA LLEGAR A ESTACIÓN ${getSitio()}${infoDist}`;
-    }
 
     setAviso("avisoRuta", "", "error");
     setTimeout(() => {
