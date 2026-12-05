@@ -1743,3 +1743,53 @@ document.getElementById("btnTema")?.addEventListener("click", () => {
 if (localStorage.getItem("f10_tema_oscuro") === "1") {
   aplicarTemaGlobal(true);
 }
+
+// =========================================================
+// OCULTAR / ANCLAR ENCABEZADO PARA MAYOR ÁREA DE TRABAJO
+// =========================================================
+function toggleEncabezado(ocultar) {
+  const header = document.querySelector("header") || document.querySelector(".header-principal") || document.querySelector(".top-panel");
+  const navTabs = document.querySelector("nav.tabs");
+  const btnOcultar = document.getElementById("btnToggleHeader");
+  const btnFlotante = document.getElementById("btnMostrarHeaderFlotante");
+
+  // Si ambos están dentro de un mismo contenedor superior, ocultar ese contenedor; si no, ocultar header y nav por separado
+  if (header && navTabs && header.contains(navTabs)) {
+    header.style.display = ocultar ? "none" : "";
+  } else {
+    if (header) header.style.display = ocultar ? "none" : "";
+    if (navTabs) navTabs.style.display = ocultar ? "none" : "";
+  }
+
+  if (btnFlotante) {
+    btnFlotante.style.display = ocultar ? "block" : "none";
+  }
+  if (btnOcultar) {
+    btnOcultar.textContent = ocultar ? "🔽 Mostrar Menú" : "🔼 Ocultar Menú";
+  }
+
+  // Reajustar tamaño de mapas y lienzos activos al ganar altura
+  if (typeof mapaRuta !== "undefined" && mapaRuta) {
+    setTimeout(() => mapaRuta.invalidateSize(), 120);
+  }
+  window.dispatchEvent(new Event("resize"));
+}
+
+document.getElementById("btnToggleHeader")?.addEventListener("click", () => {
+  toggleEncabezado(true);
+});
+
+document.getElementById("btnMostrarHeaderFlotante")?.addEventListener("click", () => {
+  toggleEncabezado(false);
+});
+
+// Atajo rápido: Alt + H para ocultar o mostrar el encabezado desde cualquier pestaña
+document.addEventListener("keydown", (e) => {
+  if (e.altKey && e.key.toLowerCase() === "h") {
+    e.preventDefault();
+    const btnFlotante = document.getElementById("btnMostrarHeaderFlotante");
+    const estaOculto = btnFlotante && btnFlotante.style.display === "block";
+    toggleEncabezado(!estaOculto);
+  }
+});
+

@@ -23,6 +23,7 @@
           <button type="button" id="btnNuevoSitioConBase" class="btn-action btn-ghost">Nuevo Sitio (Usar Plantilla)</button>
           <button type="button" id="btnDescargarTodoLote" class="btn-action btn-primary">Descargar Todo (F10)</button>
           <button type="button" id="btnResetTodo" class="btn-action btn-ghost">Restablecer</button>
+          <button type="button" id="btnToggleHeader" class="btn-secondary" title="Ocultar o mostrar el encabezado (Atajo: Alt + H)">🔼 Ocultar Menú</button>
         </div>
       </div>
     </header>
@@ -2089,7 +2090,10 @@
      <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/dom-to-image-more@3.4.5/dist/dom-to-image-more.min.js" crossorigin="anonymous"></script>
      
-  
+  <button type="button" id="btnMostrarHeaderFlotante" style="display:none; position:fixed; top:10px; right:14px; z-index:9999; background:#1e293b; color:#fff; border:1px solid #475569; padding:7px 14px; border-radius:20px; font-size:12px; font-weight:bold; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.25);">
+  🔽 Mostrar Menú (Alt+H)
+</button>
+
 </body>
 </html>
 
