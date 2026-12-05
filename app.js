@@ -1044,10 +1044,10 @@ async function calcularYTrazarRuta() {
     let distanciaKm = null;
     let duracionMin = null;
 
-        let pasosTexto = "";
+       let pasosTexto = "";
 
     try {
-      const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origGeo.lon},${origGeo.lat};${destGeo.lon},${destGeo.lat}?overview=full&geometries=geojson&steps=true`;
+      const osrmUrl = `https://project-osrm.org{origGeo.lon},${origGeo.lat};${destGeo.lon},${destGeo.lat}?overview=full&geometries=geojson&steps=true`;
       const respOsrm = await fetch(osrmUrl);
       if (respOsrm.ok) {
         const jsonOsrm = await respOsrm.json();
@@ -1057,23 +1057,66 @@ async function calcularYTrazarRuta() {
           distanciaKm = (r0.distance / 1000).toFixed(1);
           duracionMin = Math.round(r0.duration / 60);
 
-          // Extraer nombres de calles, avenidas y carreteras del recorrido
           if (r0.legs && r0.legs[0] && r0.legs[0].steps) {
-            const vias = [];
+            const viasPrincipales = [];
             r0.legs[0].steps.forEach((step) => {
-              const nombreVia = (step.name || step.ref || "").trim();
-              if (nombreVia && !vias.includes(nombreVia.toUpperCase())) {
-                vias.push(nombreVia.toUpperCase());
+              const nombre = (step.name || "").trim().toUpperCase();
+              // Filtrar solo avenidas, carreteras, óvalos, plazas o vías principales de tramos largos (> 300m)
+              const esPrincipal = /^(AV\.|AVENIDA|CARRETERA|PANAMERICANA|VÍA|VIA|AUTOPISTA|ÓVALO|OVALO|PLAZA|PARQUE|PUENTE|PASEO|MALECÓN|MALECON)/i.test(nombre);
+              if (nombre && (esPrincipal || step.distance > 400) && !viasPrincipales.includes(nombre)) {
+                viasPrincipales.push(nombre);
               }
             });
-            if (vias.length > 0) {
-              pasosTexto = ` TOMANDO ${vias.join(" -> ")},`;
+
+            // Quedarse máximo con las 3 vías más importantes (inicio, tramo medio y llegada)
+            let seleccionadas = [];
+            if (viasPrincipales.length <= 3) {
+              seleccionadas = viasPrincipales;
+            } else {
+              seleccionadas = [
+                viasPrincipales[0],
+                viasPrincipales[Math.floor(viasPrincipales.length / 2)],
+                viasPrincipales[viasPrincipales.length - 1]
+              ];
+            }
+
+            if (seleccionadas.length > 0) {
+              pasosTexto = ` POR ${seleccionadas.join(", LUEGO ")},`;
             }
           }
         }
       }
     } catch (_) {}
 
+    // Buscar una referencia cercana al sitio (paradero, parque, colegio, plaza, etc.)
+    let refCercana = "";
+    try {
+      const revUrl = `https://openstreetmap.org{destLat}&lon=${destLon}&zoom=17&addressdetails=1`;
+      const respRev = await fetch(revUrl, { headers: { "Accept-Language": "es" } });
+      if (respRev.ok) {
+        const jsonRev = await respRev.json();
+        const addr = jsonRev.address || {};
+        const ref = addr.amenity || addr.suburb || addr.neighbourhood || addr.road || "";
+        if (ref) {
+          refCercana = ` (CERCA A ${ref.toUpperCase()})`;
+        }
+      }
+    } catch (_) {}
+
+    const detalleInput = document.getElementById("rutaDetalle");
+    if (detalleInput && (!detalleInput.value.trim() || detalleInput.value.includes("SACAR LLAVES EN"))) {
+      let textoTiempo = "";
+      if (duracionMin) {
+        if (duracionMin >= 60) {
+          const hrs = Math.floor(duracionMin / 60);
+          const mins = duracionMin % 60;
+          textoTiempo = ` EN UN TIEMPO APROXIMADO DE ${hrs} H ${mins > 0 ? mins + " MIN" : ""}`.trim();
+        } else {
+          textoTiempo = ` EN UN TIEMPO APROXIMADO DE ${duracionMin} MIN`;
+        }
+      }
+      detalleInput.value = `RECOGER LLAVES EN ${origGeo.nombreCorto.toUpperCase()} Y DIRIGIRSE${pasosTexto} HASTA LLEGAR A ESTACIÓN ${getSitio()}${refCercana}${textoTiempo}.`;
+    }
 
     capaRutaLinea = L.polyline(coordsRuta, {
       color: "#2563eb",
